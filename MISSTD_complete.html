@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f1b30">
+    <script>try{var t=localStorage.getItem('misstd_theme')||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+    <title>MISSTD อบน. — ระบบภายใน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700;800&family=Sarabun:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjogIk1JU1NURCDguJfguYnguK3guKIiLCAic2hvcnRfbmFtZSI6ICJNSVNURCIsICJzdGFydF91cmwiOiAiLiIsICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLCAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGYxNzJhIiwgInRoZW1lX2NvbG9yIjogIiMzYjgyZjYifQ==">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        button {
+            -webkit-appearance: none; appearance: none;
+            font: inherit; color: inherit; touch-action: manipulation;
+        }
+        :root {
+            --bg: #0b0b0f; --bg-alt: #17171d; --card: #1d1d24; --card-2: #24242c;
+            --border: #2c2c36; --text: #f2f2f7; --muted: #9a9bb0;
+            --brass: #a58bff; --brass-soft: #c4b5fd;
+            --teal: #6ea0ff; --brick: #ff6b8b; --plum: #c084fc;
+            --primary: var(--brass); --success: var(--teal); --danger: var(--brick); --warning: var(--brass);
+            --font-display: 'Kanit', 'Sarabun', sans-serif;
+            --font-body: 'Sarabun', system-ui, sans-serif;
+            --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+            --spring: cubic-bezier(0.25, 0.8, 0.3, 1);
+            --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        /* theme switch */
+        .theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 14px; }
+        .theme-seg button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px; border: none; background: transparent; color: var(--muted); border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); transition: background .2s, color .2s; }
+        .theme-seg button .icon { width: 16px; height: 16px; }
+        .theme-seg button.active { background: var(--card); color: var(--brass-soft); box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+        .theme-fab { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 50; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--brass-soft); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.2); }
+        .theme-fab .icon { width: 20px; height: 20px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+        }
+        html { -webkit-font-smoothing: antialiased; }
+        body {
+            font-family: var(--font-body);
+            background:
+                radial-gradient(ellipse 900px 550px at 12% -10%, rgba(168,85,247,0.22), transparent 60%),
+                radial-gradient(ellipse 800px 550px at 105% 5%, rgba(59,130,246,0.18), transparent 58%),
+                radial-gradient(ellipse 600px 500px at 50% 110%, rgba(192,38,211,0.10), transparent 60%),
+                var(--bg);
+            color: var(--text); min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .hidden { display: none !important; }
+        .page { display: none; padding: 16px; padding-bottom: 96px; max-width: 600px; margin: 0 auto; }
+        .page.active { display: block; animation: pageIn 0.4s var(--ease-out); }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(26px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes ringSweep {
+            from { stroke-dashoffset: 339.3; }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(36px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.7); }
+            60% { opacity: 1; transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        @keyframes brandDraw {
+            from { stroke-dashoffset: 120; }
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Icons */
+        .icon { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
+        .icon-inline { width: 15px; height: 15px; margin-right: 7px; vertical-align: -3px; }
+        .icon-inline-sm { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
+
+        /* Login */
+        #loginPage {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; padding: 24px; position: relative;
+            background:
+                repeating-linear-gradient(135deg, rgba(168,85,247,0.05) 0px, rgba(168,85,247,0.05) 1px, transparent 1px, transparent 26px),
+                repeating-linear-gradient(45deg, rgba(59,130,246,0.04) 0px, rgba(59,130,246,0.04) 1px, transparent 1px, transparent 26px);
+        }
+        .login-card {
+            background: linear-gradient(180deg, var(--card-2), var(--card));
+            border: 1px solid var(--border); border-radius: 24px;
+            padding: 38px 32px; width: 100%; max-width: 360px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+            animation: fadeUp 0.55s var(--ease-out);
+        }
+        @keyframes loginShake {
+            10%, 90% { transform: translateX(-1px); }
+            20%, 80% { transform: translateX(2px); }
+            30%, 50%, 70% { transform: translateX(-4px); }
+            40%, 60% { transform: translateX(4px); }
+        }
+        .login-card.shake { animation: loginShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+        .login-error {
+            display: flex; align-items: center; text-align: left; color: var(--brick); font-size: 12px;
+            background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.25);
+            border-radius: 10px; padding: 9px 12px; margin-bottom: 14px;
+            animation: fadeUp 0.25s ease;
+        }
+        .login-error .icon-inline-sm { color: var(--brick); }
+        .input-group input.input-error { border-color: var(--brick) !important; box-shadow: 0 0 0 3px rgba(244,63,94,0.18); }
+        .logo {
+            width: 78px; height: 78px;
+            background: linear-gradient(155deg, #241a52, #150f38);
+            border: 1px solid rgba(168,85,247,0.35);
+            border-radius: 24px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .brand-mark { width: 40px; height: 40px; }
+        .brand-mark path {
+            stroke-dasharray: 120; stroke-dashoffset: 120;
+            animation: brandDraw 1.1s var(--ease-out) 0.15s forwards;
+        }
+        .login-card h1 { font-family: var(--font-display); font-weight: 700; font-size: 23px; margin-bottom: 4px; letter-spacing: 0.2px; }
+        .login-card p { color: var(--muted); font-size: 13px; margin-bottom: 26px; line-height: 1.6; }
+        .input-group { margin-bottom: 14px; text-align: left; }
+        .input-group label {
+            display: flex; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 7px; font-weight: 500;
+        }
+        .input-group label .icon-inline { color: var(--brass-soft); opacity: 0.85; }
+        .input-group input {
+            width: 100%; padding: 12px 14px; background: var(--bg-alt); border: 1px solid var(--border);
+            border-radius: 12px; color: var(--text); font-size: 14px; outline: none;
+            font-family: var(--font-body);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-group input:focus { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+        .btn {
+            width: 100%; padding: 13px; border: none; border-radius: 13px; font-size: 14px;
+            font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.22s var(--spring), box-shadow 0.2s, opacity 0.2s;
+            font-family: var(--font-body);
+        }
+        .btn-primary { background: linear-gradient(145deg, var(--brass-soft), var(--brass)); color: #2e1065; box-shadow: 0 6px 18px rgba(168,85,247,0.3); }
+        .btn-success { background: linear-gradient(145deg, #60a5fa, var(--teal)); color: #0f1a52; }
+        .btn-danger { background: linear-gradient(145deg, #fb7185, var(--brick)); color: #4c0519; }
+        .btn-warning { background: var(--warning); color: #000; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .btn:active:not(:disabled) { transform: scale(0.95); transition-duration: 0.08s; }
+
+        /* Header */
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px; background: linear-gradient(160deg, var(--card-2), var(--bg) 130%);
+            border-bottom: 1px solid rgba(168,85,247,0.35); position: sticky; top: 0; z-index: 100;
+            overflow: hidden;
+        }
+        .header.dashboard-mode {
+            display: none !important;
+        }
+        @keyframes headerSlideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .header.header-entering {
+            animation: headerSlideDown 0.38s var(--ease-out);
+        }
+        .header::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+            background: repeating-linear-gradient(115deg, rgba(168,85,247,0.05) 0 1px, transparent 1px 24px);
+        }
+        .header h2 {
+            font-family: var(--font-display); font-weight: 700; font-size: 18px; position: relative;
+            animation: fadeUp 0.3s var(--ease-out);
+        }
+        .header .user-pill {
+            display: flex; align-items: center; gap: 8px; background: var(--card);
+            padding: 6px 12px 6px 6px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border);
+            position: relative;
+        }
+        .avatar {
+            width: 28px; height: 28px; background: linear-gradient(145deg, var(--brass-soft), var(--brass));
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; font-family: var(--font-display); color: #2e1065;
+            overflow: hidden;
+        }
+        .avatar .icon { width: 15px; height: 15px; }
+        .avatar-head { background: linear-gradient(145deg, #e879f9, var(--plum)); color: #4a044e; }
+        .avatar-admin { background: linear-gradient(145deg, var(--brass-soft), var(--brass)); color: #2e1065; }
+        .avatar-member { background: linear-gradient(145deg, #93c5fd, var(--teal)); color: #0f1a52; }
+        .profile-avatar { width: 80px; height: 80px; font-size: 30px; margin: 0 auto 12px; border: 3px solid var(--card-2); box-shadow: 0 8px 22px rgba(0,0,0,0.35); }
+
+        /* Cards */
+        .card {
+            background: linear-gradient(180deg, var(--card-2) 0%, var(--card) 100%);
+            border: 1px solid var(--border); border-radius: 16px;
+            padding: 18px; margin-bottom: 12px;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 32px rgba(0,0,0,0.22);
+            overflow: visible;
+        }
+        .card-title {
+            font-size: 12.5px; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center;
+            text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+        }
+        .card-title .icon-inline { color: var(--brass-soft); }
+
+        /* Score / Seal */
+        .score-card { display: flex; flex-direction: column; align-items: center; padding: 14px 16px 16px; }
+        .seal-wrap { position: relative; width: min(132px, 52vw); height: min(132px, 52vw); margin: 4px auto 0; overflow: visible; }
+        .seal-ring { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+        .seal-ring-track { fill: none; stroke: var(--bg-alt); stroke-width: 9; }
+        .seal-ring-fill {
+            fill: none; stroke: url(#sealGradient); stroke-width: 9; stroke-linecap: round;
+            stroke-dasharray: 339.3; stroke-dashoffset: 339.3;
+            transition: stroke-dashoffset 1s var(--ease-out);
+            animation: ringSweep 1.1s var(--ease-out);
+            filter: drop-shadow(0 0 6px var(--ring-glow, rgba(168,85,247,0.45)));
+        }
+        .seal-ring-bonus {
+            fill: none; stroke: url(#sealGradientBonus); stroke-width: 11; stroke-linecap: round;
+            stroke-dasharray: 339.3; stroke-dashoffset: 339.3;
+            opacity: 0;
+            transition: stroke-dashoffset 1s var(--ease-out), opacity 0.5s ease;
+            filter: drop-shadow(0 0 7px var(--ring-glow-2, rgba(59,130,246,0.7))) drop-shadow(0 0 18px var(--ring-glow-2, rgba(59,130,246,0.3)));
+        }
+        .seal-center {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .score-big {
+            font-family: var(--font-mono); font-size: 32px; font-weight: 700; line-height: 1;
+            color: var(--brass-soft); letter-spacing: -0.02em;
+            transition: color 0.4s ease;
+        }
+        .score-big.tier-bonus { color: #fde68a; }
+        @keyframes hueSpin { to { filter: hue-rotate(360deg); } }
+        .seal-ring.rainbow { animation: hueSpin 5s linear infinite; }
+        .seal-ring.rainbow .seal-ring-fill { stroke: url(#sealGradientRainbow); filter: drop-shadow(0 0 8px rgba(255,255,255,0.35)) drop-shadow(0 0 16px rgba(168,85,247,0.5)); }
+        .score-big.rainbow-text {
+            background: linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffe14d,#3ddc84,#2bb7ff,#7a5cff,#e84dff);
+            -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+            animation: hueSpin 5s linear infinite;
+        }
+        /* bonus ring is handled by JS opacity+dashoffset on #scoreRingBonus */
+        .score-label { color: var(--muted); font-size: 12px; margin-top: 4px; font-family: var(--font-mono); }
+
+        /* Search */
+        .search-wrap { position: relative; }
+        .search-wrap .search-icon {
+            position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+            width: 16px; height: 16px; color: var(--muted); pointer-events: none;
+        }
+        .search-wrap input {
+            width: 100%; padding: 11px 14px 11px 38px; background: var(--bg-alt); border: 1px solid var(--border);
+            border-radius: 12px; color: var(--text); font-family: var(--font-body); font-size: 14px; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-wrap input:focus { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+
+        /* Event Cards */
+        .event-card {
+            background: linear-gradient(180deg, var(--card-2), var(--card));
+            border: 1px solid var(--border); border-left: 3px solid var(--teal); border-radius: 14px;
+            padding: 15px; margin-bottom: 10px;
+            transition: transform 0.18s var(--spring), box-shadow 0.18s, border-color 0.18s;
+            animation: fadeUp 0.4s var(--ease-out) backwards;
+            cursor: pointer;
+        }
+        .event-card:nth-of-type(1) { animation-delay: 0.02s; }
+        .event-card:nth-of-type(2) { animation-delay: 0.07s; }
+        .event-card:nth-of-type(3) { animation-delay: 0.12s; }
+        .event-card:nth-of-type(4) { animation-delay: 0.17s; }
+        .event-card:nth-of-type(5) { animation-delay: 0.22s; }
+        .event-card:nth-of-type(n+6) { animation-delay: 0.26s; }
+        .event-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.3); border-left-color: var(--brass); }
+        .event-card:active { transform: translateY(0) scale(0.98); transition-duration: 0.08s; }
+        .event-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .event-title { font-family: var(--font-display); font-weight: 600; font-size: 14.5px; }
+        .event-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .event-reward { display: flex; align-items: center; font-size: 12px; color: var(--brass-soft); margin-top: 6px; font-weight: 600; font-family: var(--font-mono); }
+        .joined-tag { display: flex; align-items: center; margin-top: 8px; font-size: 12px; color: var(--teal); font-weight: 600; }
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+            white-space: nowrap; font-family: var(--font-body);
+        }
+        .badge-open { background: rgba(59,130,246,0.16); color: var(--teal); border: 1px solid rgba(59,130,246,0.3); }
+        .badge-full { background: rgba(162,156,217,0.14); color: var(--muted); border: 1px solid var(--border); }
+        .badge-ongoing { background: rgba(168,85,247,0.16); color: var(--brass-soft); border: 1px solid rgba(168,85,247,0.32); }
+        .badge-done { background: rgba(162,156,217,0.1); color: var(--muted); border: 1px solid var(--border); }
+        .event-section-title { display:flex; align-items:center; justify-content:space-between; width:100%; margin:18px 0 10px; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:14px; color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+        .event-section-title .count { font-family:var(--font-mono); color:var(--brass-soft); }
+        .event-card.archived { opacity:.78; border-left-color:var(--border); }
+        .event-actions { display:flex; gap:8px; margin-top:10px; }
+        .btn-mini { width:auto; padding:6px 12px; font-size:12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-alt); color:var(--text); }
+        .btn-mini.danger { color:var(--brick); border-color:rgba(244,63,94,.35); background:rgba(244,63,94,.08); }
+        .btn-mini .icon { width:13px; height:13px; margin-right:5px; }
+        .badge-expired { background: rgba(244,63,94,0.14); color: var(--brick); border: 1px solid rgba(244,63,94,0.28); }
+        .event-date-range { font-size: 11.5px; color: var(--muted); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+        .event-date-range svg { color: var(--brass-soft); }
+        .badge-purple { background: rgba(192,38,211,0.18); color: #f0abfc; border: 1px solid rgba(192,38,211,0.32); }
+        .badge-orange { background: rgba(168,85,247,0.16); color: var(--brass-soft); border: 1px solid rgba(168,85,247,0.32); }
+        .badge-blue { background: rgba(59,130,246,0.16); color: var(--teal); border: 1px solid rgba(59,130,246,0.3); }
+
+        /* Chat */
+        .chat-container { display: flex; flex-direction: column; gap: 9px; max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+        .chat-bubble {
+            max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.55;
+            animation: fadeUp 0.3s ease backwards;
+        }
+        .chat-left { background: var(--card-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; align-self: flex-start; animation-name: slideInLeft; }
+        .chat-right { background: linear-gradient(145deg, #60a5fa, var(--teal)); border-bottom-right-radius: 4px; align-self: flex-end; color: #0f1a52; animation-name: slideInRight; }
+        .chat-meta { font-size: 10px; opacity: 0.7; margin-top: 4px; font-family: var(--font-mono); }
+        .chat-input-group {
+            display: flex; gap: 8px; padding: 12px; background: var(--card-2);
+            border-top: 1px solid var(--border); position: fixed; bottom: 78px; left: 0; right: 0;
+            max-width: 600px; margin: 0 auto;
+        }
+        .chat-input-group input {
+            flex: 1; padding: 11px 14px; background: var(--bg-alt); border: 1px solid var(--border);
+            border-radius: 12px; color: var(--text); outline: none; font-family: var(--font-body);
+            transition: border-color 0.2s;
+        }
+        .chat-input-group input:focus { border-color: var(--teal); }
+        .chat-input-group button {
+            padding: 10px 18px; border: none; border-radius: 12px;
+            background: linear-gradient(145deg, #60a5fa, var(--teal)); color: #0f1a52; font-weight: 700; cursor: pointer;
+            transition: transform 0.2s var(--spring);
+        }
+        .chat-input-group button:active { transform: scale(0.9); transition-duration: 0.08s; }
+
+        /* Member list */
+        .member-row {
+            display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card);
+            border-radius: 14px; margin-bottom: 8px; border: 1px solid var(--border);
+            transition: border-color 0.18s, transform 0.18s var(--spring);
+            animation: fadeUp 0.35s ease backwards;
+        }
+        .member-row:hover { border-color: var(--brass); transform: translateX(2px); }
+        .member-row:active { transform: scale(0.985); transition-duration: 0.08s; }
+        .member-info { flex: 1; min-width: 0; }
+        .member-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .member-detail { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .member-score { font-weight: 700; font-size: 16px; color: var(--brass-soft); font-family: var(--font-mono); }
+        .online-time { color: var(--brass-soft); font-family: var(--font-mono); font-size: 11px; }
+        .online-dot { width: 8px; height: 8px; background: var(--teal); border-radius: 50%; display: inline-block; box-shadow: 0 0 6px var(--teal); }
+        .offline-dot { width: 8px; height: 8px; background: var(--border); border-radius: 50%; display: inline-block; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; right: 12px;
+            background: rgba(25,26,74,0.82);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border); border-radius: 20px;
+            display: flex;
+            padding: 7px; z-index: 100; max-width: 576px; margin: 0 auto;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+            --nav-count: 5;
+        }
+        .bottom-nav::before {
+            content: ''; position: absolute; top: 7px; bottom: 7px; left: 7px;
+            width: var(--nav-item-width-px, calc((100% - 14px) / var(--nav-count)));
+            background: linear-gradient(145deg, rgba(168,85,247,0.22), rgba(168,85,247,0.08));
+            border: 1px solid rgba(168,85,247,0.3);
+            border-radius: 14px;
+            transform: translateX(var(--nav-offset-px, 0px));
+            transition: transform 0.42s var(--spring), width 0.3s ease;
+            z-index: 0;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            flex: 1; min-width: 0;
+            padding: 6px 4px; border-radius: 12px; cursor: pointer; color: var(--muted);
+            font-size: 10.5px; border: none; background: none; position: relative; z-index: 1;
+            transition: color 0.25s ease, transform 0.15s var(--spring); font-family: var(--font-body); font-weight: 500;
+        }
+        .nav-item.active { color: var(--brass-soft); }
+        .nav-item:active { transform: scale(0.9); transition-duration: 0.08s; }
+        .nav-item .nav-icon {
+            width: 21px; height: 21px;
+            transition: transform 0.36s var(--spring), color 0.25s ease;
+        }
+        .nav-item.active .nav-icon { transform: translateY(-1px) scale(1.1); }
+
+        /* Notifications */
+        .notif-item {
+            display: flex; gap: 10px; padding: 12px; background: var(--card);
+            border-radius: 12px; margin-bottom: 8px; border-left: 3px solid var(--brass);
+            animation: fadeUp 0.3s ease;
+        }
+        .notif-item.deduct { border-left-color: var(--brick); }
+        .notif-item.earn { border-left-color: var(--teal); }
+        .notif-item.event { border-left-color: var(--brass); }
+        .notif-content { flex: 1; }
+        .notif-title { font-size: 12px; font-weight: 600; }
+        .notif-text { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .notif-time { font-size: 10px; color: var(--muted); margin-top: 4px; font-family: var(--font-mono); }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(8,6,26,0.72); backdrop-filter: blur(3px);
+            display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+        }
+        .modal-overlay.active { display: flex; animation: overlayIn 0.2s ease; }
+        .modal {
+            background: linear-gradient(180deg, var(--card-2), var(--card));
+            border: 1px solid var(--border); border-radius: 22px;
+            padding: 26px; width: 100%; max-width: 400px; max-height: 80vh; overflow-y: auto;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+            animation: modalIn 0.42s var(--spring);
+        }
+        .modal h3 { font-family: var(--font-display); font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; }
+        .modal h3 .icon-inline { color: var(--brass-soft); }
+        .modal .input-group { margin-bottom: 12px; }
+        .modal .btn { margin-top: 8px; }
+
+        /* Scrollbar */
+        /* hide the main-page scrollbar; keep internal ones via their own rules */
+        html, body { scrollbar-width: none; -ms-overflow-style: none; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+        /* styled scrollbar for modal/chat inner lists */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .header-title-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+        .sync-status {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 10.5px; font-weight: 600; font-family: var(--font-mono);
+            animation: fadeUp 0.4s var(--ease-out); position: relative;
+        }
+        .sync-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .sync-status.online { color: var(--teal); }
+        .sync-status.online .sync-dot { background: var(--teal); box-shadow: 0 0 5px var(--teal); }
+        .sync-status.offline { color: var(--brick); }
+        .sync-status.offline .sync-dot { background: var(--brick); box-shadow: 0 0 5px var(--brick); }
+
+        /* ================================
+           SAFE-AREA / VIEWPORT REFINEMENTS
+        ================================ */
+        html, body { min-height: 100%; }
+        body { min-height: 100dvh; }
+        .page { padding-bottom: max(96px, calc(88px + env(safe-area-inset-bottom))); }
+        .chat-input-group { bottom: calc(78px + env(safe-area-inset-bottom)); }
+
+        /* ================================
+           AVATAR PHOTO SUPPORT
+        ================================ */
+        .avatar.has-photo { background: none; }
+        .avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+
+        /* ================================
+           PROFILE HERO CARD
+        ================================ */
+        .profile-card { position: relative; padding: 22px; overflow: hidden; isolation: isolate; }
+        .profile-card::before,
+        .profile-card::after {
+            content: ''; position: absolute; pointer-events: none; border-radius: 50%; z-index: -1;
+        }
+        .profile-card::before {
+            width: 210px; height: 210px; right: -90px; top: -100px;
+            border: 1px solid rgba(168,85,247,0.16);
+            box-shadow: 0 0 0 25px rgba(168,85,247,0.025), 0 0 0 50px rgba(168,85,247,0.015);
+        }
+        .profile-card::after {
+            width: 160px; height: 160px; left: -90px; bottom: -100px;
+            background: rgba(59,130,246,0.035);
+        }
+        .profile-head { display: flex; align-items: center; gap: 15px; }
+        .profile-avatar {
+            width: 76px; height: 76px; min-width: 76px; margin: 0; border-radius: 22px;
+            font-size: 28px; border: 3px solid var(--card-2); box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+        }
+        .profile-main { flex: 1; min-width: 0; }
+        .profile-name {
+            font-family: var(--font-display); font-size: 19px; font-weight: 700; line-height: 1.25;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .profile-role { color: var(--muted); font-size: 12px; margin-top: 4px; }
+        .profile-bio { color: var(--text); font-size: 12.5px; margin-top: 8px; line-height: 1.5; opacity: 0.85; }
+        .profile-edit-btn {
+            width: auto; padding: 9px 13px; border-radius: 12px;
+            border: 1px solid rgba(168,85,247,0.25); background: rgba(168,85,247,0.08);
+            color: var(--brass-soft); font-family: var(--font-body); font-size: 12px; cursor: pointer;
+            display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+            transition: transform 0.2s var(--spring), background 0.2s;
+        }
+        .profile-edit-btn:active { transform: scale(0.93); background: rgba(168,85,247,0.16); }
+        .profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+        .profile-stat {
+            padding: 12px 8px; text-align: center; background: rgba(10,10,46,0.28);
+            border: 1px solid rgba(162,156,217,0.12); border-radius: 13px;
+        }
+        .profile-stat strong { display: block; font-family: var(--font-mono); color: var(--brass-soft); font-size: 17px; }
+        .profile-stat span { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+
+        /* ================================
+           PROFILE EDIT MODAL
+        ================================ */
+        .profile-modal {
+            padding: 24px; max-height: 88dvh;
+        }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .modal-head h3 { margin-bottom: 0 !important; }
+        .modal-close {
+            width: 32px; height: 32px; border: none; border-radius: 10px;
+            background: var(--bg-alt); color: var(--muted); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            transition: transform 0.2s var(--spring), color 0.2s;
+        }
+        .modal-close:active { transform: scale(0.88) rotate(90deg); color: var(--text); }
+        .avatar-editor { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
+        .avatar-preview-wrap {
+            width: 92px; height: 92px; border-radius: 26px; overflow: hidden;
+            border: 3px solid rgba(168,85,247,0.22); box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+            background: var(--bg-alt); display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-display); font-size: 30px; color: var(--brass-soft);
+        }
+        .avatar-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-upload {
+            margin-top: 10px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border);
+            background: var(--card); color: var(--brass-soft); font-size: 12px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: transform 0.2s var(--spring);
+        }
+        .avatar-upload:active { transform: scale(0.95); }
+        .avatar-upload input { display: none; }
+        .profile-form { display: grid; gap: 13px; }
+        .profile-form label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+        .profile-form input, .profile-form textarea {
+            width: 100%; border: 1px solid var(--border); background: var(--bg-alt); color: var(--text);
+            border-radius: 12px; padding: 12px 13px; outline: none; font-family: var(--font-body); font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .profile-form textarea { min-height: 76px; resize: vertical; }
+        .profile-form input:focus, .profile-form textarea:focus {
+            border-color: var(--brass); box-shadow: 0 0 0 3px rgba(168,85,247,0.1);
+        }
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+        .btn-secondary { background: var(--bg-alt); color: var(--text); border: 1px solid var(--border); }
+
+        /* ================================
+           TOAST
+        ================================ */
+        .toast {
+            position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom));
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(33,34,87,0.96); border: 1px solid var(--border);
+            color: var(--text); padding: 11px 18px; border-radius: 12px; font-size: 12.5px;
+            z-index: 1200; box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+            opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+            display: flex; align-items: center; max-width: 88vw; text-align: center;
+        }
+        .toast .icon-inline { color: var(--teal); flex-shrink: 0; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ================================
+           RANKING
+        ================================ */
+        .dept-filter-scroll {
+            display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+        }
+        .dept-filter-scroll::-webkit-scrollbar { display: none; }
+        .dept-chip {
+            flex-shrink: 0; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border);
+            background: var(--bg-alt); color: var(--muted); font-size: 12.5px; font-family: var(--font-body);
+            cursor: pointer; white-space: nowrap; transition: transform 0.2s var(--spring), background 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .dept-chip.active {
+            background: linear-gradient(145deg, rgba(168,85,247,0.22), rgba(168,85,247,0.1));
+            border-color: rgba(168,85,247,0.4); color: var(--brass-soft); font-weight: 600;
+        }
+        .dept-chip:active { transform: scale(0.93); }
+
+        .rank-summary-card { animation: fadeUp 0.3s ease; }
+        .rank-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .rank-summary-item { padding: 12px; border-radius: 12px; text-align: center; }
+        .rank-summary-item.top { background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.25); }
+        .rank-summary-item.bottom { background: rgba(162,156,217,0.08); border: 1px solid var(--border); }
+        .rank-summary-label { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .rank-summary-name {
+            font-weight: 600; font-size: 13px; margin-top: 6px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+        }
+        .rank-summary-score { font-family: var(--font-mono); font-size: 18px; color: var(--brass-soft); margin-top: 2px; }
+
+        .rank-row {
+            display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card);
+            border-radius: 14px; margin-bottom: 8px; border: 1px solid var(--border);
+            animation: fadeUp 0.35s ease backwards;
+            transition: transform 0.18s var(--spring), border-color 0.18s;
+        }
+        .rank-row:active { transform: scale(0.985); transition-duration: 0.08s; }
+        .rank-number {
+            width: 24px; text-align: center; font-family: var(--font-mono); font-weight: 700;
+            color: var(--muted); font-size: 14px; flex-shrink: 0;
+        }
+        .rank-row.rank-gold { border-color: rgba(168,85,247,0.4); background: linear-gradient(180deg, rgba(168,85,247,0.09), var(--card)); }
+        .rank-row.rank-gold .rank-number { color: var(--brass-soft); font-size: 16px; }
+        .rank-row.rank-silver { border-color: rgba(199,205,219,0.3); }
+        .rank-row.rank-silver .rank-number { color: #c7cddb; font-size: 15px; }
+        .rank-row.rank-bronze { border-color: rgba(217,154,99,0.3); }
+        .rank-row.rank-bronze .rank-number { color: #d99a63; font-size: 15px; }
+        .rank-row-me { border-color: var(--teal); box-shadow: 0 0 0 1px rgba(59,130,246,0.35); }
+        .rank-info { flex: 1; min-width: 0; }
+        .rank-name {
+            font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 6px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .rank-you-tag {
+            font-size: 9.5px; padding: 2px 7px; border-radius: 8px;
+            background: rgba(59,130,246,0.18); color: var(--teal); font-weight: 600; flex-shrink: 0;
+        }
+        .rank-dept { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+        .rank-score { font-family: var(--font-mono); font-weight: 700; font-size: 16px; color: var(--brass-soft); flex-shrink: 0; }
+        .rank-icon { width: 19px; height: 19px; }
+
+        /* ================================
+           MEMBER MANAGEMENT (admin)
+        ================================ */
+        .member-dept-select {
+            background: var(--bg-alt); border: 1px solid var(--border); color: var(--muted);
+            font-size: 10.5px; border-radius: 6px; padding: 2px 4px; font-family: var(--font-body);
+            cursor: pointer; max-width: 128px;
+        }
+        .member-kick-btn {
+            width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(244,63,94,0.3);
+            background: rgba(244,63,94,0.1); color: var(--brick); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; transition: transform 0.2s var(--spring), background 0.2s;
+        }
+        .member-kick-btn:active { transform: scale(0.85); background: rgba(244,63,94,0.22); }
+
+        /* ================================
+           ISLAMIC TEACHINGS CAROUSEL
+        ================================ */
+        .teaching-carousel {
+            display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+            padding-bottom: 2px; margin-top: 2px; scrollbar-width: none;
+        }
+        .teaching-carousel::-webkit-scrollbar { display: none; }
+        .teaching-slide {
+            flex: 0 0 100%; scroll-snap-align: center;
+            background: linear-gradient(160deg, rgba(168,85,247,0.16), rgba(59,130,246,0.09));
+            border: 1px solid rgba(168,85,247,0.28);
+            border-radius: 16px; padding: 20px 44px 20px 18px; min-height: 96px;
+            display: flex; flex-direction: column; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .teaching-slide::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+            background: repeating-linear-gradient(115deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 22px);
+        }
+        .teaching-slide .icon {
+            position: absolute; top: 14px; right: 14px; width: 20px; height: 20px;
+            color: rgba(216,180,254,0.35);
+        }
+        .teaching-number {
+            font-family: var(--font-mono); font-size: 11.5px; color: var(--brass-soft);
+            font-weight: 700; margin-bottom: 8px; opacity: 0.9; letter-spacing: 0.03em;
+        }
+        .teaching-text {
+            font-size: 13.5px; line-height: 1.75; color: var(--text); position: relative;
+        }
+        .teaching-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+        .teaching-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--border);
+            transition: background 0.25s, width 0.25s;
+        }
+        .teaching-dot.active { background: var(--brass-soft); width: 16px; border-radius: 4px; }
+        .card-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .teaching-add-btn {
+            display: flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 10px;
+            border: 1px solid rgba(168,85,247,0.3); background: rgba(168,85,247,0.1);
+            color: var(--brass-soft); font-size: 11px; font-family: var(--font-body); cursor: pointer;
+            transition: transform 0.2s var(--spring), background 0.2s; flex-shrink: 0;
+        }
+        .teaching-add-btn:active { transform: scale(0.92); background: rgba(168,85,247,0.2); }
+        .teaching-slide { min-height: 82px; }
+        /* gear button — compact square icon */
+        .teaching-add-btn { width: 36px; height: 36px; padding: 0;
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .teaching-add-btn .icon-inline-sm { margin: 0; vertical-align: 0; }
+        /* manage modal */
+        .modal-manage-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .manage-teaching-list {
+            max-height: 42dvh; overflow-y: auto; margin-bottom: 14px;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .manage-teaching-row {
+            display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+            background: var(--bg-alt); border: 1px solid var(--border); border-radius: 11px;
+        }
+        .manage-teaching-num {
+            font-family: var(--font-mono); font-size: 11px; color: var(--brass-soft);
+            font-weight: 700; flex-shrink: 0; padding-top: 1px; min-width: 18px;
+        }
+        .manage-teaching-text { font-size: 12.5px; line-height: 1.6; flex: 1; color: var(--text); }
+        .manage-teaching-del {
+            flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+            border: 1px solid rgba(244,63,94,0.3); background: rgba(244,63,94,0.1);
+            color: var(--brick); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.18s var(--spring), background 0.2s;
+        }
+        .manage-teaching-del:active { transform: scale(0.85); background: rgba(244,63,94,0.22); }
+        .manage-teaching-add textarea {
+            width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+            background: var(--bg-alt); color: var(--text); font-family: var(--font-body);
+            font-size: 13.5px; min-height: 72px; resize: none; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .manage-teaching-add textarea:focus { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(168,85,247,0.12); }
+        .input-group textarea {
+            width: 100%; padding: 12px 14px; background: var(--bg-alt); border: 1px solid var(--border);
+            border-radius: 12px; color: var(--text); font-size: 14px; outline: none;
+            font-family: var(--font-body); resize: vertical; min-height: 90px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-group textarea:focus { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+
+        /* ================================
+           RESPONSIVE (narrow phones)
+        ================================ */
+        @media (max-width: 380px) {
+            .profile-avatar { width: 62px; height: 62px; min-width: 62px; font-size: 22px; border-radius: 18px; }
+            .profile-name { font-size: 16.5px; }
+            .profile-edit-btn { padding: 8px 10px; font-size: 11px; }
+            .profile-stats { gap: 6px; }
+            .profile-stat { padding: 10px 6px; }
+            .nav-item { font-size: 9.5px; }
+            .nav-item .nav-icon { width: 19px; height: 19px; }
+        }
+
+
+        /* ==================== THEMES: Lilac light · Dusk dark (purple identity) ==================== */
+        :root {
+            color-scheme: dark;
+            /* DUSK — medium-dark aubergine, soft not black */
+            --bg: #1f1b30; --bg-alt: #272240; --card: #2b2647; --card-2: #332d55;
+            --border: #413a69; --text: #eeeaf9; --muted: #aba5c9;
+            --brass: #b49bff; --brass-soft: #cdbdff;
+            --accent: #b49bff; --accent-strong: #9c7dff; --accent-text: #cdbdff; --on-accent: #1d1240; --tonal: rgba(180,155,255,0.16);
+            --teal: #7ea2ff; --brick: #ff86a3; --plum: #d8a4ff;
+            --tile-blue-bg: rgba(126,162,255,0.16); --tile-blue-fg: #9bb8ff;
+            --tile-rose-bg: rgba(255,134,163,0.16); --tile-rose-fg: #ff9db6;
+            --tile-green-bg: rgba(94,214,160,0.16); --tile-green-fg: #7ae0b6;
+            --hero: linear-gradient(150deg, #4c3b93 0%, #352b6b 100%);
+            --hero-shadow: 0 10px 28px rgba(10,6,30,0.35);
+            --shadow-card: 0 2px 10px rgba(10,6,30,0.25);
+            --spring: cubic-bezier(0.22, 0.8, 0.28, 1);
+        }
+        :root[data-theme="light"] {
+            color-scheme: light;
+            /* LILAC — violet-tinted whites, purple hero surfaces */
+            --bg: #efe9fd; --bg-alt: #e6ddfa; --card: #ffffff; --card-2: #f6f1ff;
+            --border: #ddd2f5; --text: #241a4d; --muted: #6f6594;
+            --brass: #6a3df0; --brass-soft: #5a2fe0;
+            --accent: #6a3df0; --accent-strong: #5628d8; --accent-text: #5a2fe0; --on-accent: #ffffff; --tonal: rgba(106,61,240,0.11);
+            --teal: #3f6cf0; --brick: #e0245e; --plum: #a21caf;
+            --tile-blue-bg: #e6e2ff; --tile-blue-fg: #4f46e5;
+            --tile-rose-bg: #ffe3f0; --tile-rose-fg: #d61f69;
+            --tile-green-bg: #dcf5ea; --tile-green-fg: #1b9a68;
+            --hero: linear-gradient(150deg, #7b4dff 0%, #5a2ee0 100%);
+            --hero-shadow: 0 12px 28px rgba(90,46,224,0.32);
+            --shadow-card: 0 3px 14px rgba(90,46,224,0.09);
+        }
+        body { background: linear-gradient(180deg, #3a2f66 0, var(--bg) 380px) fixed, var(--bg); }
+        :root[data-theme="light"] body { background: linear-gradient(180deg, #d9cbfb 0, var(--bg) 380px) fixed, var(--bg); }
+        .card, .modal, .login-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .card, .login-card { background: var(--card); border: none; border-radius: 28px; box-shadow: var(--shadow-card); padding: 20px; }
+        .card-title { color: var(--text); font-size: 14.5px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+        .card-title .icon-inline { width: 30px; height: 30px; padding: 7px; margin-right: 10px; border-radius: 50%; background: var(--tonal); color: var(--accent); }
+
+        /* header */
+        .header { border-bottom: none; }
+        :root[data-theme="dark"] .header { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+        :root[data-theme="light"] .header { background: var(--hero); box-shadow: 0 6px 20px rgba(90,46,224,0.25); color: #fff; }
+        :root[data-theme="light"] .header h2 { color: #fff; }
+        :root[data-theme="light"] .header .sync-status { color: rgba(255,255,255,0.88); }
+        :root[data-theme="light"] .header .sync-status .sync-dot { background: #b9f5d8; box-shadow: none; }
+        :root[data-theme="light"] .header .user-pill { background: rgba(255,255,255,0.2); color: #fff; }
+        .header h2 { font-size: 24px; font-weight: 800; }
+        .header .user-pill { border: none; border-radius: 999px; }
+
+        /* hero cards: score + profile */
+        .score-card, .profile-card { background: var(--hero); box-shadow: var(--hero-shadow); color: #fff; }
+        .score-card .card-title, .profile-card .card-title { color: #fff; }
+        .score-card .card-title .icon-inline { background: rgba(255,255,255,0.2); color: #fff; }
+        .seal-wrap::before { content: ''; position: absolute; inset: 12%; border-radius: 50%; z-index: 0; background: rgba(255,255,255,0.12); }
+        .seal-ring { position: relative; z-index: 1; }
+        .seal-center { z-index: 2; }
+        .seal-ring-track { stroke: rgba(255,255,255,0.2); stroke-width: 10; }
+        .seal-ring-fill, .seal-ring-bonus { stroke-width: 10; }
+        .score-big { font-family: var(--font-body); font-weight: 800; font-size: 36px; letter-spacing: -0.02em; color: #fff; text-shadow: 0 2px 12px rgba(20,8,70,0.3); }
+
+        .profile-card::before { border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 0 0 25px rgba(255,255,255,0.04), 0 0 0 50px rgba(255,255,255,0.025); }
+        .profile-card::after { background: rgba(255,255,255,0.06); }
+        .profile-avatar { border: 3px solid rgba(255,255,255,0.75); box-shadow: 0 8px 22px rgba(20,8,70,0.35); }
+        .profile-name { color: #fff; }
+        .profile-role { color: rgba(255,255,255,0.82); }
+        .profile-bio { color: #fff; opacity: 0.92; }
+        .profile-edit-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.38); color: #fff; border-radius: 999px; }
+        .profile-edit-btn:active { background: rgba(255,255,255,0.3); }
+        .profile-card .profile-stat { background: rgba(255,255,255,0.16); border: none; border-radius: 18px; }
+        .profile-card .profile-stat strong { color: #fff; }
+        .profile-card .profile-stat span { color: rgba(255,255,255,0.82); }
+        .profile-modal .avatar-preview-wrap { border-color: var(--tonal); box-shadow: var(--shadow-card); }
+        .profile-form input:focus, .profile-form textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--tonal); }
+        .profile-form input, .profile-form textarea { border: 1.5px solid transparent; border-radius: 16px; }
+        .avatar-upload { border: none; background: var(--tonal); color: var(--accent-text); border-radius: 999px; }
+        .modal-close { border-radius: 50%; }
+
+        /* tonal tiles */
+        .tile-blue { background: var(--tile-blue-bg); }
+        .tile-rose { background: var(--tile-rose-bg); }
+        .profile-stat { border: none; }
+
+        /* rows & inner surfaces */
+        .rank-row, .member-row { border: none; border-radius: 22px; background: var(--card); box-shadow: var(--shadow-card); }
+        .rank-row.rank-gold { background: linear-gradient(90deg, rgba(255,196,60,0.2), var(--card) 70%); }
+        .rank-row.rank-silver { background: linear-gradient(90deg, rgba(160,170,200,0.22), var(--card) 70%); }
+        .rank-row.rank-bronze { background: linear-gradient(90deg, rgba(220,140,80,0.2), var(--card) 70%); }
+        .rank-row-me { box-shadow: 0 0 0 2px var(--accent); }
+        .event-card { border-radius: 22px; border: none; border-left: 5px solid var(--accent); background: var(--card); box-shadow: var(--shadow-card); }
+        .notif-item { border-radius: 18px; background: var(--bg-alt); border-left: none; }
+        .notif-item.deduct { background: var(--tile-rose-bg); border-left: 4px solid var(--brick); }
+        .notif-item.event, .notif-item.earn { background: var(--tile-green-bg); border-left: 4px solid var(--tile-green-fg); }
+        .teaching-slide { background: var(--tonal); border: none; border-radius: 22px; box-shadow: none; }
+        .dept-chip { border: none; background: var(--bg-alt); color: var(--muted); }
+        .dept-chip.active { background: var(--accent); color: var(--on-accent); }
+
+        /* inputs & buttons */
+        .input-group input, .search-wrap input, select, .chat-input-group input { background: var(--bg-alt); border: 1.5px solid transparent; border-radius: 16px; }
+        .input-group input:focus, .search-wrap input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--tonal); outline: none; }
+        .btn { border-radius: 999px; box-shadow: none; font-weight: 700; }
+        :root[data-theme="light"] .btn-primary { background: linear-gradient(150deg, #7b4dff, #5a2ee0); color: #fff; box-shadow: 0 8px 18px rgba(90,46,224,0.3); }
+        :root[data-theme="dark"] .btn-primary { background: var(--accent); color: var(--on-accent); }
+        .btn-success { background: var(--teal); color: #fff; }
+        .btn-danger { background: var(--brick); color: #fff; }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn-mini { border-radius: 999px; }
+        .modal { border: none; border-radius: 30px; background: var(--card); }
+        :root[data-theme="light"] .modal-overlay { background: rgba(36,26,77,0.4); }
+        :root[data-theme="dark"] .modal-overlay { background: rgba(10,6,28,0.6); }
+        :root[data-theme="light"] .toast { background: #2b1f5c; color: #fff; }
+        :root[data-theme="dark"] .toast { background: #eeeaf9; color: #1f1b30; }
+        .logo { background: var(--tonal); border: none; }
+        .brand-mark path { stroke: var(--accent); }
+        .theme-seg { border: none; background: var(--bg-alt); border-radius: 999px; }
+        .theme-seg button { border-radius: 999px; }
+        .theme-seg button.active { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+
+        /* ==================== BOTTOM NAV: Apple liquid glass, calm motion ==================== */
+        .bottom-nav {
+            border-radius: 32px; padding: 6px; isolation: isolate;
+            -webkit-backdrop-filter: blur(30px) saturate(200%); backdrop-filter: blur(30px) saturate(200%);
+        }
+        .bottom-nav::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0) 50%);
+        }
+        .bottom-nav::before {
+            top: 6px; bottom: 6px; left: 6px; border-radius: 26px; z-index: 0;
+            transition: transform 0.4s cubic-bezier(0.3, 0.75, 0.25, 1), width 0.3s ease;
+        }
+        :root[data-theme="light"] .bottom-nav {
+            background: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.85);
+            box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(255,255,255,0.5), 0 12px 30px rgba(90,46,224,0.22), 0 2px 6px rgba(90,46,224,0.08);
+        }
+        :root[data-theme="light"] .bottom-nav::before {
+            background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(106,61,240,0.2));
+            border: 1px solid rgba(255,255,255,0.95);
+            box-shadow: inset 0 1px 1px #fff, inset 0 -6px 12px rgba(106,61,240,0.16), 0 4px 12px rgba(90,46,224,0.2);
+        }
+        :root[data-theme="dark"] .bottom-nav {
+            background: rgba(51,45,85,0.55); border: 1px solid rgba(255,255,255,0.16);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), inset 0 -1px 1px rgba(255,255,255,0.05), 0 14px 34px rgba(10,6,30,0.5);
+        }
+        :root[data-theme="dark"] .bottom-nav::after { background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0) 50%); }
+        :root[data-theme="dark"] .bottom-nav::before {
+            background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(180,155,255,0.24));
+            border: 1px solid rgba(255,255,255,0.24);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), 0 4px 14px rgba(180,155,255,0.28);
+        }
+        .nav-item { border-radius: 26px; color: var(--muted); font-weight: 600; transition: color 0.25s ease; }
+        .nav-item.active { color: var(--accent-text); font-weight: 700; }
+        .nav-item .nav-icon { transition: transform 0.3s ease, color 0.25s ease; }
+        .nav-item.active .nav-icon { transform: scale(1.06); }
+        .nav-item:active { transform: none; }
+        @keyframes liquidStretch { 0% { scale: 1 1; } 45% { scale: 1.06 0.97; } 100% { scale: 1 1; } }
+        .bottom-nav.moving::before { animation: liquidStretch 0.4s ease-out; }
+        /* calmer page transition */
+        @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 11.5L12 4l8 7.5"/>
+      <path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/>
+    </symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/>
+      <circle cx="12" cy="12" r="4.3"/>
+      <circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="icon-message" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.35 0-2.62-.32-3.75-.9L3 21l1.9-5.7A8.46 8.46 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z"/>
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="8" r="3"/>
+      <path d="M3.5 20a5.5 5.5 0 0 1 11 0"/>
+      <circle cx="17" cy="8.5" r="2.4"/>
+      <path d="M15.2 20a4 4 0 0 1 6.3-3.3"/>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="8" r="3.4"/>
+      <path d="M5 20a7 7 0 0 1 14 0"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2"/>
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+    </symbol>
+    <symbol id="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 10.5a6 6 0 0 1 12 0c0 4 1.3 5.3 1.3 5.3H4.7S6 14.5 6 10.5z"/>
+      <path d="M10 19a2 2 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="5.5" y="5" width="13" height="16" rx="2"/>
+      <rect x="9" y="3" width="6" height="3.4" rx="1"/>
+      <path d="M8.5 11.5h7M8.5 15h7M8.5 18h4.5"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.5l2.6 5.4 5.9.9-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.2 5.9-.9L12 3.5z"/>
+    </symbol>
+    <symbol id="icon-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19h3"/>
+      <path d="M14 15.5l4.5-3.5-4.5-3.5"/>
+      <path d="M18.3 12H10"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10.5" cy="10.5" r="6.5"/>
+      <path d="M20 20l-5-5"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12.5l4.5 4.5L19 7"/>
+    </symbol>
+    <symbol id="icon-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M8.3 12.3l2.6 2.6 5-5.4"/>
+    </symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3.2 2"/>
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z"/>
+    </symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5v-9z"/>
+      <circle cx="12" cy="13" r="3.6"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="icon-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M8.5 20h7M12 16v4"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="icon-ranking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19v-6M12 19V8M19 19v-10"/>
+    </symbol>
+    <symbol id="icon-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.5 17.5h15l-1.3-7.5-4 3.3L12 6.5l-2.2 6.8-4-3.3-1.3 7.5z"/>
+      <path d="M4.5 20h15"/>
+    </symbol>
+    <symbol id="icon-medal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="14.5" r="5"/>
+      <path d="M9 4.5l2.2 6M15 4.5l-2.2 6"/>
+    </symbol>
+    <symbol id="icon-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 2v2.2M12 19.8V22M4.22 4.22l1.56 1.56M18.22 18.22l1.56 1.56M2 12h2.2M19.8 12H22M4.22 19.78l1.56-1.56M18.22 5.78l1.56-1.56"/>
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5.5c2.2-1 5-1 7 0v13c-2-1-4.8-1-7 0v-13z"/>
+      <path d="M20 5.5c-2.2-1-5-1-7 0v13c2-1 4.8-1 7 0v-13z"/>
+    </symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 5l-7 7 7 7"/>
+    </symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 5l7 7-7 7"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="M7 4.5v15l13-7.5-13-7.5z" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/>
+      <rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage">
+    <button class="theme-fab" id="themeFab" onclick="toggleThemeQuick()" aria-label="สลับธีมสว่าง/มืด"><svg class="icon"><use href="#icon-moon"/></svg></button>
+    <div class="login-card">
+        <div class="logo">
+            <svg viewBox="0 0 48 48" class="brand-mark">
+                <defs>
+                    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#e4c6ff"/>
+                        <stop offset="100%" stop-color="#a855f7"/>
+                    </linearGradient>
+                </defs>
+                <path d="M8 38V10L24 28L40 10V38" fill="none" stroke="url(#brandGrad)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <h1>MISSTD อบน.</h1>
+        <p>ระบบภายในองค์กรบริหารนักเรียน<br>โรงเรียนอุดมศาสน์วิทยา</p>
+        <div class="input-group">
+            <label><svg class="icon icon-inline"><use href="#icon-user"/></svg>ชื่อผู้ใช้</label>
+            <input type="text" id="loginUser" placeholder="ชื่อภาษาอังกฤษ เช่น Waseem" autocomplete="off" oninput="hideLoginError()" onkeypress="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="input-group">
+            <label><svg class="icon icon-inline"><use href="#icon-lock"/></svg>รหัสผ่าน</label>
+            <input type="password" id="loginPass" placeholder="รหัสผ่านของคุณ" oninput="hideLoginError()" onkeypress="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="login-error hidden" id="loginError">
+            <svg class="icon icon-inline-sm"><use href="#icon-x"/></svg>ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()">เข้าสู่ระบบ</button>
+        <p style="margin-top: 16px; font-size: 12px; color: var(--muted);">
+            1 คน 1 รหัสผ่าน · ข้อมูลบันทึกอยู่ในอุปกรณ์นี้
+        </p>
+    </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="app" class="hidden">
+    <div class="header">
+        <div class="header-title-group" id="headerTitleGroup">
+            <h2 id="pageTitle">หน้าหลัก</h2>
+            <div id="syncStatus" class="sync-status online"><span class="sync-dot"></span>ออนไลน์ · บันทึกในเครื่อง</div>
+        </div>
+        <div class="user-pill">
+            <div class="avatar" id="userAvatar"><svg class="icon"><use href="#icon-user"/></svg></div>
+            <span id="userName">—</span>
+        </div>
+    </div>
+
+    <!-- PAGE: DASHBOARD -->
+    <div id="pageDashboard" class="page active">
+        <div class="card score-card">
+            <div class="card-title"><svg class="icon icon-inline"><use href="#icon-star"/></svg>คะแนนของฉัน</div>
+            <div class="seal-wrap">
+                <svg class="seal-ring" viewBox="0 0 120 120">
+                    <defs>
+                        <linearGradient id="sealGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop id="sgA" offset="0%" stop-color="#d8b4fe"></stop>
+                            <stop id="sgB" offset="100%" stop-color="#a855f7"></stop>
+                        </linearGradient>
+                        <linearGradient id="sealGradientBonus" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop id="sbA" offset="0%" stop-color="#bfdbfe"></stop>
+                            <stop id="sbB" offset="100%" stop-color="#3b82f6"></stop>
+                        </linearGradient>
+                        <linearGradient id="sealGradientRainbow" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff4d6d"></stop>
+                            <stop offset="17%" stop-color="#ff9f1c"></stop>
+                            <stop offset="34%" stop-color="#ffe14d"></stop>
+                            <stop offset="51%" stop-color="#3ddc84"></stop>
+                            <stop offset="68%" stop-color="#2bb7ff"></stop>
+                            <stop offset="84%" stop-color="#7a5cff"></stop>
+                            <stop offset="100%" stop-color="#e84dff"></stop>
+                        </linearGradient>
+                    </defs>
+                    <circle class="seal-ring-track" cx="60" cy="60" r="54"></circle>
+                    <circle class="seal-ring-fill" id="scoreRingFill" cx="60" cy="60" r="54"></circle>
+                    <circle class="seal-ring-bonus" id="scoreRingBonus" cx="60" cy="60" r="54"></circle>
+                </svg>
+                <div class="seal-center">
+                    <div class="score-big" id="myScore">100</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card teaching-card">
+            <div class="card-title-row">
+                <div class="card-title" style="margin-bottom: 0;"><svg class="icon icon-inline"><use href="#icon-book"/></svg>คำสอนอิสลาม</div>
+                <button class="teaching-add-btn hidden" id="addTeachingBtnWrap" onclick="showManageTeachings()">
+                    <svg class="icon icon-inline-sm" style="margin:0;"><use href="#icon-gear"/></svg>
+                </button>
+            </div>
+            <div class="teaching-carousel" id="teachingCarousel"></div>
+            <div class="teaching-dots" id="teachingDots"></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="card tile-blue" style="text-align: center;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--tile-blue-fg);" id="newEventsCount">0</div>
+                <div style="font-size: 12px; color: var(--muted);">กิจกรรมใหม่</div>
+            </div>
+            <div class="card tile-rose" style="text-align: center;">
+                <div style="font-size: 26px; font-weight: 800; color: var(--tile-rose-fg);" id="deductedCount">0</div>
+                <div style="font-size: 12px; color: var(--muted);">คะแนนที่หัก</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><svg class="icon icon-inline"><use href="#icon-bell"/></svg>แจ้งเตือนล่าสุด</div>
+            <div id="notifList">
+                <div class="notif-item event">
+                    <div class="notif-content">
+                        <div class="notif-title">กิจกรรมใหม่เปิดรับ</div>
+                        <div class="notif-text">"ดำเนินรายการงานวันศุกร์" รับสมัครแล้ว</div>
+                        <div class="notif-time">เมื่อสักครู่</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><svg class="icon icon-inline"><use href="#icon-clipboard"/></svg>กิจกรรมที่รับผิดชอบ</div>
+            <div id="myEventsList">
+                <div style="text-align: center; color: var(--muted); padding: 20px;">ยังไม่มีกิจกรรม</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE: EVENTS -->
+    <div id="pageEvents" class="page">
+        <div id="createEventBtnWrap" class="hidden" style="display: none; gap: 8px; margin-bottom: 12px;">
+            <button class="btn btn-primary" style="flex: 1;" onclick="showCreateEvent()"><svg class="icon icon-inline"><use href="#icon-plus"/></svg>สร้างกิจกรรม</button>
+        </div>
+        <div id="eventsList">
+            <!-- Events injected here -->
+        </div>
+        <div id="eventsArchive"></div>
+    </div>
+
+    <!-- PAGE: RANKING -->
+    <div id="pageRanking" class="page">
+        <div class="card" style="padding: 12px;">
+            <div class="dept-filter-scroll" id="deptFilterScroll"></div>
+        </div>
+        <div class="card rank-summary-card hidden" id="rankSummaryCard"></div>
+        <div id="rankingList"></div>
+    </div>
+
+    <!-- PAGE: MEMBERS -->
+    <div id="pageMembers" class="page">
+        <div id="addMemberBtnWrap" class="hidden" style="margin-bottom: 12px;">
+            <button class="btn btn-primary" onclick="showAddMember()">
+                <svg class="icon icon-inline"><use href="#icon-plus"/></svg>เพิ่มสมาชิก
+            </button>
+        </div>
+        <div class="card" style="padding: 10px; margin-bottom: 12px;">
+            <div class="search-wrap">
+                <svg class="icon search-icon"><use href="#icon-search"/></svg>
+                <input type="text" id="memberSearch" placeholder="ค้นหาสมาชิก..." oninput="renderMembers()">
+            </div>
+        </div>
+        <div id="membersList">
+            <!-- Members injected here -->
+        </div>
+    </div>
+
+    <!-- PAGE: PROFILE -->
+    <div id="pageProfile" class="page">
+        <div class="card profile-card">
+            <div class="profile-head">
+                <div class="avatar profile-avatar" id="profileAvatar"><svg class="icon"><use href="#icon-user"/></svg></div>
+                <div class="profile-main">
+                    <div class="profile-name" id="profileName">—</div>
+                    <div class="profile-role" id="profileRole">—</div>
+                </div>
+                <button class="profile-edit-btn" onclick="openProfileEditor()">
+                    <svg class="icon icon-inline-sm" style="margin-right:4px;"><use href="#icon-edit"/></svg>แก้ไข
+                </button>
+            </div>
+            <div class="profile-bio hidden" id="profileBio"></div>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <strong id="profileScore">100</strong>
+                    <span>คะแนนปัจจุบัน</span>
+                </div>
+                <div class="profile-stat">
+                    <strong id="profileEarned">0</strong>
+                    <span>ได้รับสะสม</span>
+                </div>
+                <div class="profile-stat">
+                    <strong id="profileDeducted">0</strong>
+                    <span>ถูกหักสะสม</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><svg class="icon icon-inline"><use href="#icon-history"/></svg>ประวัติคะแนน</div>
+            <div id="pointHistory">
+                <div style="text-align: center; color: var(--muted); padding: 16px;">ไม่มีประวัติ</div>
+            </div>
+        </div>
+
+        <div id="adminPanel" class="hidden">
+            <div class="card">
+                <div class="card-title"><svg class="icon icon-inline"><use href="#icon-edit"/></svg><span id="adminPanelTitle">หัก/เพิ่ม คะแนน</span></div>
+                <div id="adminPanelHint" style="font-size:12px;color:var(--muted);margin:-4px 0 12px;"></div>
+                <div class="input-group">
+                    <label>เลือกสมาชิก</label>
+                    <select id="adminTargetUser" style="width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text);"></select>
+                </div>
+                <div class="input-group">
+                    <label>ประเภท</label>
+                    <select id="adminPointType" style="width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text);">
+                        <option value="deduct">หักคะแนน</option>
+                        <option value="earn">เพิ่มคะแนน</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>จำนวนคะแนน</label>
+                    <input type="number" id="adminPointAmount" placeholder="เช่น 3" min="1" max="10000">
+                </div>
+                <div class="input-group">
+                    <label>เหตุผล</label>
+                    <input type="text" id="adminPointReason" placeholder="เช่น มาสาย, ช่วยงานดี">
+                </div>
+                <button class="btn btn-danger" onclick="doAdminPoint()">ยืนยัน</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><svg class="icon icon-inline"><use href="#icon-sun"/></svg>ธีม</div>
+            <div class="theme-seg" id="themeSeg">
+                <button data-theme-pref="light" onclick="setTheme('light')"><svg class="icon"><use href="#icon-sun"/></svg>สว่าง</button>
+                <button data-theme-pref="dark" onclick="setTheme('dark')"><svg class="icon"><use href="#icon-moon"/></svg>มืด</button>
+                <button data-theme-pref="system" onclick="setTheme('system')"><svg class="icon"><use href="#icon-auto"/></svg>ตามระบบ</button>
+            </div>
+        </div>
+
+        <div id="requestInbox" class="hidden">
+            <div class="card">
+                <div class="card-title"><svg class="icon icon-inline"><use href="#icon-bell"/></svg>คำร้องเพิ่ม/หักคะแนน <span id="requestBadge" class="count" style="margin-left:8px;"></span></div>
+                <div id="requestInboxList"></div>
+            </div>
+        </div>
+
+        <div id="requestSubmitCard" class="hidden">
+            <div class="card">
+                <div class="card-title"><svg class="icon icon-inline"><use href="#icon-edit"/></svg>ยื่นคำร้องถึงฝ่ายบริหาร</div>
+                <div style="font-size:12px;color:var(--muted);margin:-4px 0 12px;">ใช้เมื่อต้องการเสนอให้เพิ่มหรือหักคะแนนใคร ฝ่ายบริหารจะพิจารณาอนุมัติหรือปฏิเสธ ชื่อผู้ยื่นจะไม่แสดงให้ฝ่ายบริหารเห็น แต่ผู้ดูแลระบบ (แอดมิน) เห็นชื่อผู้ยื่นได้</div>
+                <div class="input-group"><label>เสนอให้ใคร</label><select id="reqTarget" style="width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text);"></select></div>
+                <div class="input-group"><label>ประเภท</label>
+                    <select id="reqType" style="width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text);"><option value="deduct">หักคะแนน</option><option value="earn">เพิ่มคะแนน</option></select></div>
+                <div class="input-group"><label>จำนวนคะแนน</label><input type="number" id="reqAmount" placeholder="เช่น 3" min="1" max="10000"></div>
+                <div class="input-group"><label>เหตุผล</label><input type="text" id="reqReason" placeholder="เช่น มาสาย, ช่วยงานดี"></div>
+                <button class="btn btn-primary" onclick="submitPointRequest()">ยื่นคำร้อง</button>
+            </div>
+        </div>
+
+        <button class="btn" style="background: var(--border); color: var(--text); margin-top: 12px;" onclick="doLogout()"><svg class="icon icon-inline"><use href="#icon-logout"/></svg>ออกจากระบบ</button>
+    </div>
+
+    <!-- Bottom Nav -->
+        <div class="bottom-nav">
+        <button class="nav-item active" onclick="goPage('Dashboard', event)">
+            <svg class="icon nav-icon"><use href="#icon-home"/></svg>
+            <span>หน้าหลัก</span>
+        </button>
+        <button class="nav-item" onclick="goPage('Events', event)">
+            <svg class="icon nav-icon"><use href="#icon-target"/></svg>
+            <span>กิจกรรม</span>
+        </button>
+        <button class="nav-item" onclick="goPage('Ranking', event)">
+            <svg class="icon nav-icon"><use href="#icon-ranking"/></svg>
+            <span>อันดับ</span>
+        </button>
+        <button class="nav-item" onclick="goPage('Members', event)">
+            <svg class="icon nav-icon"><use href="#icon-users"/></svg>
+            <span>สมาชิก</span>
+        </button>
+        <button class="nav-item" onclick="goPage('Profile', event)">
+            <svg class="icon nav-icon"><use href="#icon-user"/></svg>
+            <span>ฉัน</span>
+        </button>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-overlay" id="modalCreateEvent">
+    <div class="modal">
+        <h3><svg class="icon icon-inline"><use href="#icon-plus"/></svg>สร้างกิจกรรมใหม่</h3>
+        <div class="input-group">
+            <label>ชื่อกิจกรรม</label>
+            <input type="text" id="evtTitle" placeholder="เช่น ดำเนินรายการงานวันศุกร์">
+        </div>
+        <div class="input-group">
+            <label>รายละเอียด</label>
+            <input type="text" id="evtDesc" placeholder="รายละเอียดงาน">
+        </div>
+        <div class="input-group">
+            <label>จำนวนคนที่รับ (คน)</label>
+            <input type="number" id="evtMax" placeholder="เช่น 2" min="1" value="1">
+        </div>
+        <div class="input-group">
+            <label>คะแนนที่ได้รับ</label>
+            <input type="number" id="evtReward" placeholder="เช่น 5" min="1" max="10000" value="5">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="input-group" style="margin-bottom:0;">
+                <label>เปิดรับสมัคร (วันที่)</label>
+                <input type="date" id="evtStartDate" style="padding:10px 11px;font-size:13px;">
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+                <label>ปิดรับสมัคร (วันที่)</label>
+                <input type="date" id="evtEndDate" style="padding:10px 11px;font-size:13px;">
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn" style="flex: 1; background: var(--border); color: var(--text);" onclick="closeModal('modalCreateEvent')">ยกเลิก</button>
+            <button class="btn btn-primary" style="flex: 1;" onclick="doCreateEvent()">สร้าง</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalEventDetail">
+    <div class="modal">
+        <h3 id="detailTitle">รายละเอียดกิจกรรม</h3>
+        <div id="detailContent"></div>
+        <div style="display:flex;gap:8px;margin-top:16px;">
+            <button class="btn" style="flex:1;background:var(--border);color:var(--text);" onclick="closeModal('modalEventDetail')">ปิด</button>
+            <button class="btn" style="flex:1;background:rgba(168,85,247,0.15);color:var(--brass-soft);border:1px solid rgba(168,85,247,0.3);" onclick="copyEventInfo(selectedEventId)"><svg class="icon icon-inline"><use href="#icon-clipboard"/></svg>คัดลอก</button>
+            <button class="btn btn-success" style="flex:1;" id="detailJoinBtn" onclick="joinEvent()">ลงชื่อรับผิดชอบ</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalManageTeachings">
+    <div class="modal" style="max-width: 440px;">
+        <div class="modal-manage-head">
+            <h3 style="margin-bottom: 0;"><svg class="icon icon-inline"><use href="#icon-gear"/></svg>จัดการคำสอน</h3>
+            <button class="modal-close" onclick="closeModal('modalManageTeachings')"><svg class="icon"><use href="#icon-x"/></svg></button>
+        </div>
+        <div id="manageTeachingList" class="manage-teaching-list"></div>
+        <div class="manage-teaching-add">
+            <textarea id="newTeachingText" maxlength="220" placeholder="พิมพ์คำสอนใหม่ที่ต้องการเพิ่ม"></textarea>
+            <button class="btn btn-primary" style="margin-top: 8px;" onclick="doAddTeaching()">
+                <svg class="icon icon-inline"><use href="#icon-plus"/></svg>เพิ่มคำสอน
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalAddMember">
+    <div class="modal">
+        <h3><svg class="icon icon-inline"><use href="#icon-plus"/></svg>เพิ่มสมาชิกใหม่</h3>
+        <div class="input-group">
+            <label>ชื่อ-นามสกุล</label>
+            <input type="text" id="newMemberName" placeholder="เช่น นายสมชาย ใจดี">
+        </div>
+        <div class="input-group">
+            <label>ชื่อผู้ใช้ (username)</label>
+            <input type="text" id="newMemberUsername" placeholder="เช่น somchai_m4" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>รหัสผ่าน</label>
+            <input type="text" id="newMemberPassword" placeholder="ตั้งรหัสผ่านเริ่มต้น">
+        </div>
+        <div class="input-group">
+            <label>ฝ่าย</label>
+            <select id="newMemberDept" style="width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text);"></select>
+        </div>
+        <div class="input-group">
+            <label>ห้องเรียน</label>
+            <input type="text" id="newMemberClass" placeholder="เช่น ม.5/1">
+        </div>
+        <div class="input-group">
+            <label>บทบาท</label>
+            <select id="newMemberRole" style="width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text);">
+                <option value="member">สมาชิก</option>
+                <option value="head">หัวหน้าฝ่าย</option>
+                <option value="admin">แอดมิน</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn" style="flex: 1; background: var(--border); color: var(--text);" onclick="closeModal('modalAddMember')">ยกเลิก</button>
+            <button class="btn btn-primary" style="flex: 1;" onclick="doAddMember()">เพิ่มสมาชิก</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="profileModal" onclick="closeProfileEditor(event)">
+    <div class="modal profile-modal" onclick="event.stopPropagation()">
+        <div class="modal-head">
+            <h3><svg class="icon icon-inline"><use href="#icon-edit"/></svg>แก้ไขโปรไฟล์</h3>
+            <button class="modal-close" onclick="closeProfileEditor()">
+                <svg class="icon"><use href="#icon-x"/></svg>
+            </button>
+        </div>
+
+        <div class="avatar-editor">
+            <div class="avatar-preview-wrap" id="avatarPreviewWrap">
+                <svg class="icon"><use href="#icon-user"/></svg>
+            </div>
+            <label class="avatar-upload">
+                <svg class="icon icon-inline-sm"><use href="#icon-camera"/></svg>เปลี่ยนรูปโปรไฟล์
+                <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleAvatarFile(this)">
+            </label>
+        </div>
+
+        <div class="profile-form">
+            <div>
+                <label>ชื่อที่แสดง (ไม่บังคับ)</label>
+                <input id="editDisplayName" type="text" maxlength="40" placeholder="ใช้ชื่อในระบบถ้าเว้นว่าง">
+            </div>
+            <div>
+                <label>ข้อความแนะนำตัว</label>
+                <textarea id="editBio" maxlength="150" placeholder="เขียนรายละเอียดสั้น ๆ เกี่ยวกับตัวคุณ"></textarea>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeProfileEditor()">ยกเลิก</button>
+            <button class="btn btn-primary" onclick="saveProfile()">บันทึก</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+
+// ==================== CONFIG ====================
+// แก้ไขตรงนี้เมื่อสร้าง Firebase Project ของคุณ
+const FIREBASE_CONFIG = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "123456789",
+    appId: "YOUR_APP_ID"
+};
+
+// เปิดใช้งาน: ใส่ค่า FIREBASE_CONFIG จริง (อย่างน้อย databaseURL) แล้ว CLOUD_ENABLED จะเป็น true เอง
+// ตอนนี้ยังเป็นค่าตัวอย่าง → ระบบ sync ทั้งหมดด้านล่างจะไม่ทำงาน (แอปใช้ข้อมูลในเครื่องเหมือนเดิม)
+const CLOUD_AUTH_TOKEN = '';   // ถ้าตั้ง rules ให้ต้อง auth ใส่ idToken ตรงนี้ (หรือใช้ Firebase Auth ภายหลัง)
+
+// ==================== STATE ====================
+let currentUser = null;
+let users = [];
+let events = [];
+let points = {};
+let pointHistory = [];
+let pointRequests = [];
+let selectedEventId = null;
+let previousPage = "Dashboard";
+let customTeachings = [];
+let teachingIndex = 0;
+let teachingTimer = null;
+let teachingPaused = false;
+
+
+// ==================== SAFE STORAGE (fallback to memory if localStorage blocked) ====================
+const storage = (function() {
+    let memoryFallback = {};
+    let useMemory = false;
+    try {
+        const testKey = '__misstd_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+    } catch (e) {
+        useMemory = true;
+        console.warn('localStorage ใช้งานไม่ได้ในบราวเซอร์นี้ กำลังใช้ memory แทน (ข้อมูลจะหายเมื่อปิดแท็บ)');
+    }
+    return {
+        getItem(key) {
+            if (useMemory) return memoryFallback[key] ?? null;
+            try { return localStorage.getItem(key); }
+            catch (e) { useMemory = true; return memoryFallback[key] ?? null; }
+        },
+        setItem(key, val) {
+            if (useMemory) { memoryFallback[key] = val; return; }
+            try { localStorage.setItem(key, val); }
+            catch (e) { useMemory = true; memoryFallback[key] = val; }
+        },
+        removeItem(key) {
+            if (useMemory) { delete memoryFallback[key]; return; }
+            try { localStorage.removeItem(key); }
+            catch (e) { useMemory = true; delete memoryFallback[key]; }
+        }
+    };
+})();
+
+// ==================== MOCK DATA (สำหรับ Demo ก่อนเชื่อม Firebase) ====================
+const MOCK_USERS = [
+    {
+        "id": "m01",
+        "username": "Waseem",
+        "password": "4492",
+        "full_name": "Waseem",
+        "role": "head",
+        "department": "ฝ่ายบริหาร",
+        "class": "ประธาน",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m02",
+        "username": "Issad",
+        "password": "7490",
+        "full_name": "Issad",
+        "role": "head",
+        "department": "ฝ่ายบริหาร",
+        "class": "รองประธาน",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m03",
+        "username": "Hood",
+        "password": "7634",
+        "full_name": "Hood",
+        "role": "member",
+        "department": "ฝ่ายบริหาร",
+        "class": "เลขานุการ",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m04",
+        "username": "Irchart",
+        "password": "7175",
+        "full_name": "Irchart",
+        "role": "head",
+        "department": "ฝ่ายเหรัญญิก",
+        "class": "หัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m05",
+        "username": "Naif",
+        "password": "7766",
+        "full_name": "Naif",
+        "role": "member",
+        "department": "ฝ่ายเหรัญญิก",
+        "class": "รองหัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m06",
+        "username": "Basim",
+        "password": "6957",
+        "full_name": "Basim",
+        "role": "head",
+        "department": "ฝ่ายสารวัตร",
+        "class": "หัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m07",
+        "username": "Adilan",
+        "password": "6540",
+        "full_name": "Adilan",
+        "role": "member",
+        "department": "ฝ่ายสารวัตร",
+        "class": "รองหัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m08",
+        "username": "Haris",
+        "password": "6517",
+        "full_name": "Haris",
+        "role": "member",
+        "department": "ฝ่ายสารวัตร",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m09",
+        "username": "Arifan",
+        "password": "4491",
+        "full_name": "Arifan",
+        "role": "member",
+        "department": "ฝ่ายสารวัตร",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m10",
+        "username": "Farut",
+        "password": "6507",
+        "full_name": "Farut",
+        "role": "member",
+        "department": "ฝ่ายสารวัตร",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m11",
+        "username": "Ibrahim",
+        "password": "7489",
+        "full_name": "Ibrahim",
+        "role": "member",
+        "department": "ฝ่ายสารวัตร",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m12",
+        "username": "Hasif",
+        "password": "6502",
+        "full_name": "Hasif",
+        "role": "head",
+        "department": "ฝ่าย PR",
+        "class": "หัวหน้า PR",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m13",
+        "username": "Mumin",
+        "password": "6611",
+        "full_name": "Mumin",
+        "role": "member",
+        "department": "ฝ่าย PR",
+        "class": "รองหัวหน้า PR",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m14",
+        "username": "Anas",
+        "password": "6744",
+        "full_name": "Anas",
+        "role": "member",
+        "department": "ฝ่าย PR",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m15",
+        "username": "Sabir",
+        "password": "7469",
+        "full_name": "Sabir",
+        "role": "member",
+        "department": "ฝ่าย PR",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m16",
+        "username": "Andaman",
+        "password": "6434",
+        "full_name": "Andaman",
+        "role": "member",
+        "department": "ฝ่าย PR",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m17",
+        "username": "Fahmi",
+        "password": "6634",
+        "full_name": "Fahmi",
+        "role": "head",
+        "department": "ฝ่ายวิชาการ",
+        "class": "หัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m18",
+        "username": "Sabit",
+        "password": "7765",
+        "full_name": "Sabit",
+        "role": "member",
+        "department": "ฝ่ายวิชาการ",
+        "class": "รองหัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m19",
+        "username": "Peeranat",
+        "password": "7812",
+        "full_name": "Peeranat",
+        "role": "member",
+        "department": "ฝ่ายวิชาการ",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m20",
+        "username": "Nawfal",
+        "password": "7839",
+        "full_name": "Nawfal",
+        "role": "member",
+        "department": "ฝ่ายวิชาการ",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m21",
+        "username": "Nasrun",
+        "password": "7760",
+        "full_name": "Nasrun",
+        "role": "head",
+        "department": "ฝ่ายตัรบียะฮ์",
+        "class": "หัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m22",
+        "username": "Nursultan",
+        "password": "6433",
+        "full_name": "Nursultan",
+        "role": "member",
+        "department": "ฝ่ายตัรบียะฮ์",
+        "class": "รองหัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m23",
+        "username": "Iskandar",
+        "password": "7835",
+        "full_name": "Iskandar",
+        "role": "member",
+        "department": "ฝ่ายตัรบียะฮ์",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m24",
+        "username": "Fitri",
+        "password": "7065",
+        "full_name": "Fitri",
+        "role": "member",
+        "department": "ฝ่ายตัรบียะฮ์",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m25",
+        "username": "Hamdi",
+        "password": "7480",
+        "full_name": "Hamdi",
+        "role": "head",
+        "department": "ฝ่ายสวัสดิการ",
+        "class": "หัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m26",
+        "username": "Awail",
+        "password": "7474",
+        "full_name": "Awail",
+        "role": "member",
+        "department": "ฝ่ายสวัสดิการ",
+        "class": "รองหัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m27",
+        "username": "Sofian",
+        "password": "7466",
+        "full_name": "Sofian",
+        "role": "member",
+        "department": "ฝ่ายสวัสดิการ",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m28",
+        "username": "Harbib",
+        "password": "6496",
+        "full_name": "Harbib",
+        "role": "member",
+        "department": "ฝ่ายสวัสดิการ",
+        "class": "สมาชิก",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m29",
+        "username": "Abdulhadi",
+        "password": "6494",
+        "full_name": "Abdulhadi",
+        "role": "head",
+        "department": "ฝ่าย MC",
+        "class": "หัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "m30",
+        "username": "Nimifsal",
+        "password": "6459",
+        "full_name": "Nimifsal",
+        "role": "member",
+        "department": "ฝ่าย MC",
+        "class": "รองหัวหน้าฝ่าย",
+        "avatar": "user",
+        "online": false
+    },
+    {
+        "id": "admin",
+        "username": "admin",
+        "password": "098783",
+        "full_name": "Admin UDOM",
+        "role": "admin",
+        "department": "ฝ่ายบริหาร",
+        "class": "ผู้ดูแลระบบ",
+        "avatar": "user",
+        "online": true
+    }
+];
+
+const DEPARTMENTS = ["ฝ่ายบริหาร", "ฝ่ายเหรัญญิก", "ฝ่ายสารวัตร", "ฝ่าย PR", "ฝ่ายวิชาการ", "ฝ่ายตัรบียะฮ์", "ฝ่ายสวัสดิการ", "ฝ่าย MC"];
+
+const ISLAMIC_TEACHINGS = [
+    { number: 1, text: "ความสะอาดเป็นส่วนหนึ่งของศรัทธา จงรักษาความสะอาดทั้งกายและใจอยู่เสมอ" },
+    { number: 2, text: "จงพูดความจริงเสมอ แม้ว่าความจริงนั้นจะขมขื่นก็ตาม" },
+    { number: 3, text: "ผู้ใดศรัทธาต่ออัลลอฮ์และวันสิ้นโลก จงพูดแต่สิ่งที่ดี มิฉะนั้นจงนิ่งเงียบ" },
+    { number: 4, text: "การแสวงหาความรู้เป็นหน้าที่ของมุสลิมทุกคน ไม่ว่าชายหรือหญิง" },
+    { number: 5, text: "จงทำดีต่อพ่อแม่ เพราะความโปรดปรานของอัลลอฮ์อยู่ที่ความพอใจของพ่อแม่" },
+    { number: 6, text: "รอยยิ้มที่มอบให้พี่น้องของท่าน ก็นับเป็นการทำทานอย่างหนึ่ง" },
+    { number: 7, text: "ผู้ที่เข้มแข็งอย่างแท้จริง คือผู้ที่ควบคุมตนเองได้ในยามโกรธ" },
+    { number: 8, text: "จงเมตตาต่อผู้ที่อยู่บนแผ่นดิน แล้วผู้ที่อยู่บนฟากฟ้าจะเมตตาต่อท่าน" },
+    { number: 9, text: "การให้ทานไม่ได้ทำให้ทรัพย์สินลดน้อยลงเลย" },
+    { number: 10, text: "จงรักษาสัญญาและความไว้วางใจที่ได้รับมอบหมาย เพราะเป็นส่วนหนึ่งของศรัทธา" }
+];
+let rankFilter = "all";
+
+const MOCK_EVENTS = [
+    { id: "e1", title: "ดำเนินรายการงานวันศุกร์", description: "ดำเนินรายการในงานประจำวันศุกร์", reward_points: 8, max_participants: 2, status: "open", created_by: "admin", created_at: Date.now(), participants: [], start_date: null, end_date: null },
+    { id: "e2", title: "จดบันทึกการประชุม", description: "จดบันทึกการประชุม อบน. ประจำสัปดาห์", reward_points: 4, max_participants: 1, status: "open", created_by: "admin", created_at: Date.now(), participants: [], start_date: null, end_date: null },
+    { id: "e3", title: "ทำความสะอาดห้องประชุม", description: "เช็ดถู จัดเก้าอี้ ก่อนการประชุม", reward_points: 5, max_participants: 2, status: "ongoing", created_by: "m02", created_at: Date.now(), participants: [], start_date: null, end_date: null },
+];
+
+// ==================== THEME ====================
+function getThemePref() { return storage.getItem('misstd_theme') || 'system'; }
+function resolveTheme(pref) {
+    if (pref === 'light' || pref === 'dark') return pref;
+    return (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+}
+function applyTheme() {
+    const pref = getThemePref(), theme = resolveTheme(pref);
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f2f3f7' : '#0b0b0f');
+    document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.themePref === pref));
+    const fab = document.getElementById('themeFab');
+    if (fab) fab.innerHTML = `<svg class="icon"><use href="#icon-${theme === 'light' ? 'moon' : 'sun'}"/></svg>`;
+    if (typeof currentUser !== 'undefined' && currentUser) renderDashboard();   // สีตัวเลขคะแนนขึ้นกับธีม
+}
+function setTheme(pref) { storage.setItem('misstd_theme', pref); applyTheme(); }
+function toggleThemeQuick() { setTheme(resolveTheme(getThemePref()) === 'light' ? 'dark' : 'light'); }
+if (window.matchMedia) {
+    const mq = matchMedia('(prefers-color-scheme: light)');
+    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(() => { if (getThemePref() === 'system') applyTheme(); });
+}
+
+// ==================== INITIALIZE ====================
+function init() {
+    applyTheme();
+    loadFromLocal();
+    if (!['3','4','5'].includes(storage.getItem('misstd_data_v'))) {
+        // ข้อมูลสมาชิกชุดใหม่ — รีเซ็ตสมาชิก/คะแนน/เซสชันเก่า
+        users = []; points = {}; pointHistory = [];
+        events = events.map(e => ({ ...e, created_by: 'admin', participants: [] }));
+        storage.removeItem('misstd_session');
+        storage.setItem('misstd_data_v', '5');
+    }
+    if (['3','4'].includes(storage.getItem('misstd_data_v'))) {
+        // เปลี่ยนเป็นชื่อแรกอย่างเดียว (ไม่ใส่นามสกุล) โดยคงคะแนนเดิม
+        users.forEach(u => {
+            const m = MOCK_USERS.find(x => x.id === u.id);
+            if (m) { u.username = m.username; u.full_name = m.full_name; }
+        });
+        storage.setItem('misstd_data_v', '5');
+        saveToLocal();
+    }
+    if (!users.length) {
+        users = JSON.parse(JSON.stringify(MOCK_USERS));
+        if (!events.length) events = JSON.parse(JSON.stringify(MOCK_EVENTS));
+        users.forEach(u => {
+            points[u.id] = { current: 100, total_earned: 0, total_deducted: 0 };
+        });
+        saveToLocal();
+    }
+    loadCustomTeachings();
+    checkAutoLogin();
+    setupOnlineListener();
+    cloudStart();
+}
+
+// ==================== ISLAMIC TEACHINGS DATA ====================
+function loadCustomTeachings() {
+    try {
+        const stored = storage.getItem('misstd_all_teachings');
+        if (stored !== null) {
+            customTeachings = JSON.parse(stored) || [];
+        } else {
+            // First run OR migration: seed from defaults + any old custom additions
+            const oldCustom = JSON.parse(storage.getItem('misstd_custom_teachings') || '[]');
+            customTeachings = [
+                ...ISLAMIC_TEACHINGS.map(t => ({ text: t.text })),
+                ...oldCustom.filter(t => t && t.text)
+            ];
+            saveCustomTeachings();
+        }
+    } catch (e) {
+        customTeachings = ISLAMIC_TEACHINGS.map(t => ({ text: t.text }));
+    }
+}
+
+function saveCustomTeachings() {
+    storage.setItem('misstd_all_teachings', JSON.stringify(customTeachings));
+}
+
+function getAllTeachings() {
+    return customTeachings;
+}
+
+function deleteTeaching(idx) {
+    if (currentUser.role !== 'admin') { alert('เฉพาะแอดมินเท่านั้น'); return; }
+    customTeachings.splice(idx, 1);
+    saveCustomTeachings();
+    teachingIndex = Math.min(teachingIndex, Math.max(0, customTeachings.length - 1));
+    renderManageTeachingList();
+    renderTeachings();
+    showToast('ลบคำสอนแล้ว');
+}
+
+// ==================== LOCAL STORAGE / IndexedDB ====================
+// ==================== CLOUD SYNC (Firebase Realtime Database · REST — พร้อมใช้ แต่ปิดอยู่) ====================
+// โครงข้อมูล:  /misstd/state.json  = { users, events, points, pointHistory, updated_at }
+//              /misstd/online/<userId>.json = { 'YYYY-MM-DD': วินาที }  (แต่ละคนเขียนเฉพาะของตัวเอง)
+// คำเตือน: state มี password ของสมาชิก — ก่อนใช้จริงควรย้ายไป Firebase Auth และตั้ง Security Rules ให้ปิดสาธารณะ
+const CLOUD_ENABLED = !!FIREBASE_CONFIG.databaseURL && !FIREBASE_CONFIG.databaseURL.includes('YOUR_PROJECT');
+let cloudApplying = false, cloudPushTimer = null;
+function cloudUrl(path) {
+    return FIREBASE_CONFIG.databaseURL.replace(/\/$/, '') + '/misstd/' + path + '.json' +
+        (CLOUD_AUTH_TOKEN ? '?auth=' + encodeURIComponent(CLOUD_AUTH_TOKEN) : '');
+}
+async function cloudPushState() {
+    if (!CLOUD_ENABLED || cloudApplying) return;
+    try {
+        const body = { users, events, points, pointHistory, requests: pointRequests, updated_at: Number(storage.getItem('misstd_updated_at')) || Date.now() };
+        await fetch(cloudUrl('state'), { method: 'PUT', body: JSON.stringify(body) });
+    } catch (e) { console.warn('cloud push failed', e); }
+}
+function cloudPushSoon() {
+    if (!CLOUD_ENABLED || cloudApplying) return;
+    clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(cloudPushState, 1500);
+}
+async function cloudPushMyOnline() {
+    if (!CLOUD_ENABLED || !currentUser || !onlineData[currentUser.id]) return;
+    try { await fetch(cloudUrl('online/' + currentUser.id), { method: 'PUT', body: JSON.stringify(onlineData[currentUser.id]) }); }
+    catch (e) { console.warn('cloud online push failed', e); }
+}
+async function cloudPull() {
+    if (!CLOUD_ENABLED) return;
+    try {
+        const [stateRes, onlineRes] = await Promise.all([fetch(cloudUrl('state')), fetch(cloudUrl('online'))]);
+        const remote = await stateRes.json();
+        const remoteOnline = await onlineRes.json();
+        let changed = false;
+        const localTs = Number(storage.getItem('misstd_updated_at')) || 0;
+        if (remote && remote.updated_at > localTs) {          // last-write-wins
+            cloudApplying = true;
+            users = remote.users || users; events = remote.events || events;
+            points = remote.points || points; pointHistory = remote.pointHistory || pointHistory; pointRequests = remote.requests || pointRequests;
+            storage.setItem('misstd_updated_at', String(remote.updated_at));
+            saveToLocal(true);
+            cloudApplying = false; changed = true;
+        } else if (!remote && users.length) {
+            cloudPushState();                                   // ฐานข้อมูลว่าง → อัปโหลดชุดแรก
+        }
+        if (remoteOnline) {                                     // รวมเวลาออนไลน์ของทุกเครื่อง (เอาค่ามากสุดของแต่ละวัน)
+            loadOnline();
+            Object.keys(remoteOnline).forEach(uid => {
+                if (uid === (currentUser && currentUser.id)) return;
+                onlineData[uid] = onlineData[uid] || {};
+                Object.keys(remoteOnline[uid] || {}).forEach(d => {
+                    onlineData[uid][d] = Math.max(onlineData[uid][d] || 0, remoteOnline[uid][d]);
+                });
+            });
+            storage.setItem(ONLINE_KEY, JSON.stringify(onlineData)); changed = true;
+        }
+        if (changed && currentUser) { currentUser = users.find(u => u.id === currentUser.id) || currentUser; renderAll(); }
+    } catch (e) { console.warn('cloud pull failed', e); }
+}
+function cloudStart() {
+    if (!CLOUD_ENABLED) return;
+    cloudPull();
+    setInterval(cloudPull, 30000);
+}
+
+function saveToLocal(fromCloud) {
+    if (!fromCloud) storage.setItem('misstd_updated_at', String(Date.now()));
+    storage.setItem('misstd_users', JSON.stringify(users));
+    storage.setItem('misstd_events', JSON.stringify(events));
+    storage.setItem('misstd_points', JSON.stringify(points));
+    storage.setItem('misstd_pointhistory', JSON.stringify(pointHistory));
+    storage.setItem('misstd_requests', JSON.stringify(pointRequests));
+    cloudPushSoon();
+}
+
+function loadFromLocal() {
+    try {
+        users = JSON.parse(storage.getItem('misstd_users')) || [];
+        events = JSON.parse(storage.getItem('misstd_events')) || [];
+        points = JSON.parse(storage.getItem('misstd_points')) || {};
+        pointHistory = JSON.parse(storage.getItem('misstd_pointhistory')) || [];
+        pointRequests = JSON.parse(storage.getItem('misstd_requests')) || [];
+        Object.values(points).forEach(p => { if (p.current > 10000) p.current = 10000; });
+    } catch(e) { console.error(e); }
+}
+
+// ==================== AUTH ====================
+function doLogin() {
+    try {
+        const u = document.getElementById('loginUser').value.trim();
+        const p = document.getElementById('loginPass').value.trim();
+        const user = users.find(x => x.username.toLowerCase().replace(/\s+/g,' ') === u.toLowerCase().replace(/\s+/g,' ') && x.password === p);
+        if (!user) { showLoginError(); return; }
+        hideLoginError();
+        currentUser = user;
+        storage.setItem('misstd_session', JSON.stringify({ id: user.id, time: Date.now() }));
+        enterApp();
+    } catch (err) {
+        console.error('Login error:', err);
+        alert('เกิดข้อผิดพลาดตอนล็อกอิน: ' + err.message);
+    }
+}
+
+function showLoginError() {
+    const card = document.querySelector('.login-card');
+    const errorEl = document.getElementById('loginError');
+    const userInput = document.getElementById('loginUser');
+    const passInput = document.getElementById('loginPass');
+    errorEl.classList.remove('hidden');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    userInput.classList.add('input-error');
+    passInput.classList.add('input-error');
+    passInput.value = '';
+    passInput.focus();
+}
+
+function hideLoginError() {
+    const errorEl = document.getElementById('loginError');
+    if (errorEl) errorEl.classList.add('hidden');
+    const userInput = document.getElementById('loginUser');
+    const passInput = document.getElementById('loginPass');
+    if (userInput) userInput.classList.remove('input-error');
+    if (passInput) passInput.classList.remove('input-error');
+}
+
+function checkAutoLogin() {
+    const s = storage.getItem('misstd_session');
+    if (s) {
+        try {
+            const sess = JSON.parse(s);
+            const user = users.find(x => x.id === sess.id);
+            if (user) { currentUser = user; enterApp(); }
+        } catch(e) {}
+    }
+}
+
+function doLogout() {
+    currentUser = null;
+    storage.removeItem('misstd_session');
+    location.reload();
+}
+
+function getInitials(name) {
+    if (!name) return '?';
+    const stripped = name.replace(/^(นาย|นาง|นางสาว|ครู|Mr\.|Mrs\.|Ms\.)\s*/i, '').trim();
+    return stripped.charAt(0) || name.charAt(0) || '?';
+}
+
+function getRoleClass(role) {
+    if (role === 'head') return 'avatar-head';
+    if (role === 'admin') return 'avatar-admin';
+    return 'avatar-member';
+}
+
+function getDisplayNameFor(user) {
+    if (!user) return '';
+    try {
+        const saved = storage.getItem('misstd_profile_' + user.id);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.displayName) return parsed.displayName;
+        }
+    } catch (e) {}
+    return user.full_name;
+}
+
+function renderAvatarInto(el, photoUrl, initials, roleClass) {
+    if (!el) return;
+    if (photoUrl) {
+        el.className = 'avatar has-photo';
+        el.innerHTML = '<img class="avatar-img" src="' + photoUrl + '" alt="avatar">';
+    } else {
+        el.className = 'avatar ' + roleClass;
+        el.textContent = initials;
+    }
+}
+
+// ==================== PROFILE CUSTOMIZATION (per-user, local only) ====================
+const DEFAULT_CUSTOM_PROFILE = { displayName: '', bio: '', avatar: '' };
+
+function profileStorageKey() {
+    return 'misstd_profile_' + (currentUser ? currentUser.id : 'anon');
+}
+
+function getProfile() {
+    try {
+        const saved = storage.getItem(profileStorageKey());
+        if (!saved) return { ...DEFAULT_CUSTOM_PROFILE };
+        return { ...DEFAULT_CUSTOM_PROFILE, ...JSON.parse(saved) };
+    } catch (error) {
+        console.error('Profile load error:', error);
+        return { ...DEFAULT_CUSTOM_PROFILE };
+    }
+}
+
+function saveProfileData(profile) {
+    storage.setItem(profileStorageKey(), JSON.stringify(profile));
+}
+
+function openProfileEditor() {
+    const profile = getProfile();
+    document.getElementById('editDisplayName').value = profile.displayName || '';
+    document.getElementById('editBio').value = profile.bio || '';
+    const previewWrap = document.getElementById('avatarPreviewWrap');
+    if (profile.avatar) {
+        previewWrap.innerHTML = '<img src="' + profile.avatar + '" alt="preview">';
+    } else {
+        previewWrap.innerHTML = '<svg class="icon"><use href="#icon-user"/></svg>';
+    }
+    document.getElementById('profileModal').classList.add('active');
+}
+
+function closeProfileEditor(evt) {
+    if (evt && evt.target && evt.target.id !== 'profileModal') return;
+    document.getElementById('profileModal').classList.remove('active');
+}
+
+function saveProfile() {
+    const current = getProfile();
+    const displayName = document.getElementById('editDisplayName').value.trim();
+    const bio = document.getElementById('editBio').value.trim();
+    const updated = { ...current, displayName, bio };
+    saveProfileData(updated);
+    renderProfile();
+    renderMembers();
+    renderRanking();
+    const avatarEl = document.getElementById('userAvatar');
+    if (avatarEl) {
+        document.getElementById('userName').textContent = updated.displayName || currentUser.full_name;
+        renderAvatarInto(avatarEl, updated.avatar, getInitials(currentUser.full_name), getRoleClass(currentUser.role));
+    }
+    closeProfileEditor();
+    showToast('บันทึกโปรไฟล์เรียบร้อยแล้ว');
+}
+
+function handleAvatarFile(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        alert('กรุณาเลือกไฟล์รูปภาพ');
+        return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+        alert('รูปโปรไฟล์ต้องมีขนาดไม่เกิน 2 MB');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () {
+        const dataUrl = reader.result;
+        const previewWrap = document.getElementById('avatarPreviewWrap');
+        previewWrap.innerHTML = '<img src="' + dataUrl + '" alt="preview">';
+        const profile = getProfile();
+        profile.avatar = dataUrl;
+        saveProfileData(profile);
+    };
+    reader.readAsDataURL(file);
+}
+
+// ==================== TOAST ====================
+let toastTimer;
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.innerHTML = '<svg class="icon icon-inline"><use href="#icon-check-circle"/></svg>' + message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 2200);
+}
+
+function enterApp() {
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    const profile = getProfile();
+    document.getElementById('userName').textContent = profile.displayName || currentUser.full_name;
+    renderAvatarInto(document.getElementById('userAvatar'), profile.avatar, getInitials(currentUser.full_name), getRoleClass(currentUser.role));
+    // Default landing page is Dashboard — hide the header completely
+    const headerEl = document.querySelector('.header');
+    if (headerEl) headerEl.classList.add('dashboard-mode');
+    startOnlineTracking();
+    renderAll();
+    renderTeachings();
+    startTeachingRotation();
+    // Re-measure the nav indicator once fonts/layout settle, so the default Dashboard tab lines up exactly
+    requestAnimationFrame(() => {
+        const firstNavItem = document.querySelector('.nav-item');
+        updateNavIndicator(firstNavItem);
+    });
+}
+
+function renderTeachings() {
+    const carousel = document.getElementById('teachingCarousel');
+    const dots = document.getElementById('teachingDots');
+    const addBtnWrap = document.getElementById('addTeachingBtnWrap');
+    if (addBtnWrap) addBtnWrap.classList.toggle('hidden', !(currentUser && currentUser.role === 'admin'));
+    if (!carousel || !dots) return;
+    const all = getAllTeachings();
+    carousel.innerHTML = all.map((t, i) => `
+        <div class="teaching-slide">
+            <svg class="icon"><use href="#icon-book"/></svg>
+            <div class="teaching-number">คำสอนที่ ${i + 1}.${all.length}</div>
+            <div class="teaching-text">${t.text}</div>
+        </div>
+    `).join('');
+    const currentDotIdx = teachingIndex;
+    dots.innerHTML = all.map((t, i) => `<span class="teaching-dot ${i === currentDotIdx ? 'active' : ''}"></span>`).join('');
+    // Restore scroll position to current teaching
+    requestAnimationFrame(() => {
+        const sw = carousel.clientWidth;
+        carousel.scrollLeft = sw * currentDotIdx;
+    });
+    // Sync timer index on manual scroll
+    let scrollDebounce;
+    carousel.addEventListener('scroll', () => {
+        const slideWidth = carousel.clientWidth || 1;
+        const idx = Math.round(carousel.scrollLeft / slideWidth);
+        document.querySelectorAll('.teaching-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+        clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(() => {
+            teachingIndex = idx; // update timer index so auto-play continues from here
+        }, 150);
+    });
+}
+
+// ==================== HEADER TEACHING ROTATION ====================
+function startTeachingRotation() {
+    if (teachingTimer) clearInterval(teachingTimer);
+    teachingTimer = setInterval(() => {
+        if (teachingPaused) return;
+        const all = getAllTeachings();
+        if (all.length === 0) return;
+        teachingIndex = (teachingIndex + 1) % all.length;
+        scrollTeachingCarouselTo(teachingIndex);
+    }, 5000);
+}
+
+function scrollTeachingCarouselTo(idx) {
+    const carousel = document.getElementById('teachingCarousel');
+    if (!carousel) return;
+    const slideWidth = carousel.clientWidth;
+    carousel.scrollTo({ left: slideWidth * idx, behavior: 'smooth' });
+    // Sync dots
+    document.querySelectorAll('.teaching-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+}
+
+function toggleTeachingAutoplay() {
+    teachingPaused = !teachingPaused;
+}
+
+// ==================== ADMIN: MANAGE TEACHINGS ====================
+function showManageTeachings() {
+    if (currentUser.role !== 'admin') { alert('เฉพาะแอดมินเท่านั้น'); return; }
+    document.getElementById('newTeachingText').value = '';
+    renderManageTeachingList();
+    document.getElementById('modalManageTeachings').classList.add('active');
+}
+
+function renderManageTeachingList() {
+    const list = document.getElementById('manageTeachingList');
+    if (!list) return;
+    const all = getAllTeachings();
+    if (all.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">ยังไม่มีคำสอน</div>';
+        return;
+    }
+    list.innerHTML = all.map((t, i) => `
+        <div class="manage-teaching-row">
+            <span class="manage-teaching-num">${i + 1}</span>
+            <span class="manage-teaching-text">${t.text}</span>
+            <button class="manage-teaching-del" onclick="deleteTeaching(${i})" title="ลบ">
+                <svg class="icon" style="width:14px;height:14px;"><use href="#icon-x"/></svg>
+            </button>
+        </div>
+    `).join('');
+}
+
+function doAddTeaching() {
+    if (currentUser.role !== 'admin') { alert('เฉพาะแอดมินเท่านั้น'); return; }
+    const text = document.getElementById('newTeachingText').value.trim();
+    if (!text) { alert('กรุณาพิมพ์ข้อความคำสอน'); return; }
+    customTeachings.push({ text });
+    saveCustomTeachings();
+    document.getElementById('newTeachingText').value = '';
+    renderManageTeachingList();
+    renderTeachings();
+    showToast('เพิ่มคำสอนใหม่แล้ว');
+}
+
+// ==================== NAVIGATION ====================
+function updateNavIndicator(activeBtn) {
+    const navEl = document.querySelector('.bottom-nav');
+    if (!navEl || !activeBtn) return;
+    const navRect = navEl.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const offset = btnRect.left - navRect.left - 7;
+    navEl.classList.remove('moving'); void navEl.offsetWidth; navEl.classList.add('moving');
+    clearTimeout(navEl._mv); navEl._mv = setTimeout(() => navEl.classList.remove('moving'), 600);
+    navEl.style.setProperty('--nav-offset-px', offset + 'px');
+    navEl.style.setProperty('--nav-item-width-px', btnRect.width + 'px');
+}
+
+function goPage(name, evt) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + name).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const e = evt || window.event;
+    const navOrder = ['Dashboard', 'Events', 'Ranking', 'Members', 'Profile'];
+    const navIdx = navOrder.indexOf(name);
+    const navEl = document.querySelector('.bottom-nav');
+    let activeBtn = e && e.currentTarget ? e.currentTarget : null;
+    if (!activeBtn && navEl && navIdx > -1) {
+        activeBtn = navEl.querySelectorAll('.nav-item')[navIdx];
+    }
+    if (activeBtn) activeBtn.classList.add('active');
+    updateNavIndicator(activeBtn);
+    document.getElementById('pageTitle').textContent = {
+        Dashboard: 'หน้าหลัก',
+        Events: 'กิจกรรม',
+        Ranking: 'อันดับ',
+        Members: 'สมาชิก',
+        Profile: 'โปรไฟล์'
+    }[name];
+    const onDashboard = name === 'Dashboard';
+    const comingFromDashboard = previousPage === 'Dashboard';
+    previousPage = name;
+    const headerEl = document.querySelector('.header');
+    if (headerEl) {
+        if (onDashboard) {
+            headerEl.classList.remove('header-entering');
+            headerEl.classList.add('dashboard-mode');
+        } else if (comingFromDashboard) {
+            // Only animate the slide-down when LEAVING dashboard
+            headerEl.classList.remove('dashboard-mode');
+            void headerEl.offsetWidth;
+            headerEl.classList.add('header-entering');
+            headerEl.addEventListener('animationend', () => {
+                headerEl.classList.remove('header-entering');
+            }, { once: true });
+        }
+        // other → other: header stays static, no class changes
+    }
+    renderAll();
+}
+
+// ==================== RENDER ====================
+function renderAll() {
+    renderDashboard();
+    renderEvents();
+    renderRanking();
+    renderMembers();
+    renderProfile();
+}
+
+// ทุก 100 คะแนนสีวงล้อเปลี่ยน · ครบ 1,000 เป็นสีรุ้ง
+const RING_TIERS = [
+    ['#d8b4fe', '#a855f7'],  //   0–99   ม่วง
+    ['#bfdbfe', '#3b82f6'],  // 100–199  น้ำเงิน
+    ['#a5f3fc', '#06b6d4'],  // 200–299  ฟ้าเขียว
+    ['#bbf7d0', '#22c55e'],  // 300–399  เขียว
+    ['#fef08a', '#eab308'],  // 400–499  เหลือง
+    ['#fed7aa', '#f97316'],  // 500–599  ส้ม
+    ['#fecdd3', '#f43f5e'],  // 600–699  แดง
+    ['#f5d0fe', '#d946ef'],  // 700–799  ชมพู
+    ['#fde68a', '#f59e0b'],  // 800–899  ทอง
+    ['#f1f5f9', '#a5b4fc'],  // 900–999  แพลตตินัม
+];
+function applyScoreRing(score, ringC, ringFill, scoreNumEl) {
+    const tier = Math.min(Math.floor(Math.max(score, 0) / 100), 10);
+    const rainbow = tier >= 10;
+    const svg = document.querySelector('.seal-ring');
+    const setStops = (a, b, pair) => {
+        const A = document.getElementById(a), B = document.getElementById(b);
+        if (A) A.setAttribute('stop-color', pair[0]);
+        if (B) B.setAttribute('stop-color', pair[1]);
+    };
+    const ringBonus = document.getElementById('scoreRingBonus');
+    if (svg) svg.classList.toggle('rainbow', rainbow);
+    if (scoreNumEl) {
+        scoreNumEl.classList.toggle('rainbow-text', rainbow);
+        scoreNumEl.classList.remove('tier-bonus');
+        scoreNumEl.style.color = '';
+    }
+    if (rainbow) {
+        ringFill.style.strokeDasharray = ringC;
+        ringFill.style.strokeDashoffset = 0;
+        if (ringBonus) { ringBonus.style.opacity = '0'; ringBonus.style.strokeDashoffset = ringC; }
+        return;
+    }
+    const light = document.documentElement.getAttribute('data-theme') === 'light';
+    const cur = tier === 0 ? (light ? ['#5b4bd6', '#5db2ff'] : ['#a58bff', '#6e8dff']) : RING_TIERS[tier];
+    const glow = c => c + '88';
+    if (tier === 0) {
+        // ต่ำกว่า 100 — วงเดียว เติมตามคะแนน
+        setStops('sgA', 'sgB', cur);
+        svg && svg.style.setProperty('--ring-glow', glow(cur[1]));
+        ringFill.style.strokeDasharray = ringC;
+        ringFill.style.strokeDashoffset = ringC - ringC * (Math.max(score, 0) / 100);
+        if (ringBonus) { ringBonus.style.opacity = '0'; ringBonus.style.strokeDashoffset = ringC; }
+    } else {
+        // วงล่าง = สีของขั้นก่อนหน้า (เต็ม) · วงบน = สีขั้นปัจจุบัน ค่อยๆ ทับตามคะแนนในช่วง 100
+        setStops('sgA', 'sgB', RING_TIERS[tier - 1]);
+        setStops('sbA', 'sbB', cur);
+        svg && svg.style.setProperty('--ring-glow', glow(RING_TIERS[tier - 1][1]));
+        svg && svg.style.setProperty('--ring-glow-2', glow(cur[1]));
+        ringFill.style.strokeDasharray = ringC;
+        ringFill.style.strokeDashoffset = 0;
+        if (ringBonus) {
+            ringBonus.style.strokeDasharray = ringC;
+            ringBonus.style.strokeDashoffset = ringC - ringC * ((score % 100) / 100);
+            ringBonus.style.opacity = (score % 100) > 0 ? '1' : '0';
+        }
+    }
+}
+
+function renderDashboard() {
+    const myPoints = points[currentUser.id] || { current: 100, total_earned: 0, total_deducted: 0 };
+    document.getElementById('myScore').textContent = myPoints.current;
+    const ringC = 2 * Math.PI * 54;
+    const ringFill = document.getElementById('scoreRingFill');
+    const scoreNumEl = document.getElementById('myScore');
+    applyScoreRing(myPoints.current, ringC, ringFill, scoreNumEl);
+    document.getElementById('newEventsCount').textContent = events.filter(e => e.status === 'open' && isEventActive(e)).length;
+    document.getElementById('deductedCount').textContent = myPoints.total_deducted;
+
+    // My events
+    const myEvts = events.filter(e => e.participants.includes(currentUser.id) && !isEventDeleted(e));
+    const myEventsList = document.getElementById('myEventsList');
+    if (myEvts.length === 0) {
+        myEventsList.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">ยังไม่มีกิจกรรม</div>';
+    } else {
+        myEventsList.innerHTML = myEvts.map(e => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg-alt);border-radius:8px;margin-bottom:6px;">
+                <div>
+                    <div style="font-weight:600;font-size:13px;">${e.title}</div>
+                    <div style="font-size:11px;color:var(--muted);">${e.description}</div>
+                </div>
+                <span class="badge ${e.status==='done'?'badge-done':e.status==='ongoing'?'badge-ongoing':'badge-open'}">${e.status==='done'?'เสร็จแล้ว':e.status==='ongoing'?'กำลังทำ':'เปิดรับ'}</span>
+            </div>
+        `).join('');
+    }
+}
+
+let archiveOpen = false;
+function isEventDeleted(e) { return !!e.deleted; }
+function canManageEvent(e) { return currentUser.role === 'admin' || e.created_by === currentUser.id; }
+function isEventActive(e) { return !isEventDeleted(e) && !isEventExpired(e); }
+
+function eventCardHTML(e, archived) {
+    const expired = isEventExpired(e);
+    const deleted = isEventDeleted(e);
+    const isFull = e.participants.length >= e.max_participants;
+    const isJoined = e.participants.includes(currentUser.id);
+    const canJoin = !archived && e.status === 'open' && !isFull && !isJoined;
+    const dateRange = formatEventDateRange(e);
+    const badgeClass = deleted ? 'badge-full' : expired ? 'badge-expired'
+        : (e.status==='open' ? (isFull ? 'badge-full' : 'badge-open')
+        : (e.status==='ongoing' ? 'badge-ongoing' : 'badge-done'));
+    const badgeText = deleted ? 'ถูกลบ' : expired ? 'หมดเขต'
+        : (e.status==='open' ? (isFull ? 'เต็ม' : 'เปิดรับ')
+        : (e.status==='ongoing' ? 'กำลังทำ' : 'เสร็จแล้ว'));
+    let actions = '';
+    if (canManageEvent(e)) {
+        if (!archived) {
+            actions = `<div class="event-actions"><button class="btn-mini danger" onclick="event.stopPropagation();deleteEvent('${e.id}')"><svg class="icon"><use href="#icon-trash"/></svg>ลบกิจกรรม</button></div>`;
+        } else {
+            actions = `<div class="event-actions">
+                ${deleted ? `<button class="btn-mini" onclick="event.stopPropagation();restoreEvent('${e.id}')">กู้คืน</button>` : ''}
+                <button class="btn-mini danger" onclick="event.stopPropagation();purgeEvent('${e.id}')"><svg class="icon"><use href="#icon-trash"/></svg>ลบถาวร</button></div>`;
+        }
+    }
+    return `
+    <div class="event-card ${archived ? 'archived' : ''}" onclick="openEventDetail('${e.id}')">
+        <div class="event-header">
+            <div>
+                <div class="event-title">${e.title}</div>
+                <div class="event-meta">${e.description}</div>
+                ${dateRange ? `<div class="event-date-range"><svg class="icon icon-inline-sm"><use href="#icon-history"/></svg>${dateRange}</div>` : ''}
+                <div class="event-reward"><svg class="icon icon-inline-sm"><use href="#icon-star"/></svg>+${e.reward_points} คะแนน · รับ ${e.participants.length}/${e.max_participants} คน</div>
+            </div>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+        </div>
+        ${isJoined && !archived ? '<div class="joined-tag"><svg class="icon icon-inline-sm"><use href="#icon-check"/></svg>คุณลงชื่อรับผิดชอบแล้ว</div>' : ''}
+        ${canJoin ? '<div style="margin-top:8px;"><button class="btn btn-primary" style="padding:6px 14px;font-size:12px;" onclick="event.stopPropagation();joinEventById(\'' + e.id + '\')">ลงชื่อรับผิดชอบ</button></div>' : ''}
+        ${actions}
+    </div>`;
+}
+
+function renderEvents() {
+    const canCreate = currentUser.role === 'admin' || currentUser.role === 'head';
+    const createWrap = document.getElementById('createEventBtnWrap');
+    if (createWrap) {
+        createWrap.style.display = canCreate ? 'flex' : 'none';
+        createWrap.classList.toggle('hidden', !canCreate);
+    }
+    const list = document.getElementById('eventsList');
+    const active = events.filter(isEventActive);
+    const archived = events.filter(e => !isEventActive(e));
+    list.innerHTML = active.length
+        ? active.map(e => eventCardHTML(e, false)).join('')
+        : '<div style="text-align:center;color:var(--muted);padding:40px;">ไม่มีกิจกรรมที่เปิดอยู่</div>';
+    const arch = document.getElementById('eventsArchive');
+    if (!arch) return;
+    if (!archived.length) { arch.innerHTML = ''; return; }
+    arch.innerHTML = `
+        <button class="event-section-title" onclick="toggleArchive()">
+            <span>กิจกรรมหมดเขต / ถูกลบ</span><span class="count">${archived.length} ${archiveOpen ? '▲' : '▼'}</span>
+        </button>
+        ${archiveOpen ? archived.map(e => eventCardHTML(e, true)).join('') : ''}`;
+}
+
+function toggleArchive() { archiveOpen = !archiveOpen; renderEvents(); }
+
+function deleteEvent(id) {
+    const e = events.find(x => x.id === id);
+    if (!e || !canManageEvent(e)) return;
+    if (!confirm(`ลบกิจกรรม "${e.title}" ?\n(จะย้ายไปอยู่ในช่อง "กิจกรรมหมดเขต / ถูกลบ")`)) return;
+    e.deleted = true; e.deleted_at = Date.now();
+    saveToLocal(); renderEvents(); renderDashboard();
+    showToast('ย้ายกิจกรรมไปช่องถูกลบแล้ว');
+}
+function restoreEvent(id) {
+    const e = events.find(x => x.id === id);
+    if (!e || !canManageEvent(e)) return;
+    e.deleted = false; delete e.deleted_at;
+    saveToLocal(); renderEvents(); renderDashboard();
+    showToast('กู้คืนกิจกรรมแล้ว');
+}
+function purgeEvent(id) {
+    const e = events.find(x => x.id === id);
+    if (!e || !canManageEvent(e)) return;
+    if (!confirm(`ลบ "${e.title}" ถาวร? กู้คืนไม่ได้`)) return;
+    events = events.filter(x => x.id !== id);
+    saveToLocal(); renderEvents(); renderDashboard();
+    showToast('ลบกิจกรรมถาวรแล้ว');
+}
+
+function setRankFilter(dept, evt) {
+    rankFilter = dept;
+    if (evt) evt.stopPropagation();
+    renderRanking();
+}
+
+// ==================== ONLINE TIME TRACKING ====================
+const ONLINE_KEY = 'misstd_online';
+let onlineData = {};
+let onlineTimer = null, lastOnlineTick = 0, onlineTickCount = 0;
+function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function loadOnline() {
+    try { onlineData = JSON.parse(storage.getItem(ONLINE_KEY)) || {}; } catch (e) { onlineData = {}; }
+}
+function getOnlineToday(uid) { return Math.floor((onlineData[uid] && onlineData[uid][todayKey()]) || 0); }
+function formatOnline(sec) {
+    const m = Math.floor(sec / 60), h = Math.floor(m / 60);
+    if (m < 1) return 'ยังไม่ถึง 1 นาที';
+    return h ? `${h} ชม. ${m % 60} นาที` : `${m} นาที`;
+}
+function onlineTick() {
+    if (!currentUser) return;
+    const now = Date.now();
+    const dt = Math.min((now - lastOnlineTick) / 1000, 30);
+    lastOnlineTick = now;
+    if (document.visibilityState !== 'visible') return;
+    loadOnline();
+    const day = todayKey();
+    const rec = onlineData[currentUser.id] = onlineData[currentUser.id] || {};
+    rec[day] = (rec[day] || 0) + dt;
+    Object.keys(rec).sort().slice(0, -14).forEach(k => delete rec[k]);
+    storage.setItem(ONLINE_KEY, JSON.stringify(onlineData));
+    if (++onlineTickCount % 6 === 0) { renderRanking(); cloudPushMyOnline(); }
+}
+function startOnlineTracking() {
+    if (onlineTimer) clearInterval(onlineTimer);
+    loadOnline();
+    lastOnlineTick = Date.now();
+    onlineTimer = setInterval(onlineTick, 10000);
+    document.addEventListener('visibilitychange', () => { lastOnlineTick = Date.now(); });
+}
+
+function renderRanking() {
+    const listEl = document.getElementById('rankingList');
+    const chipsEl = document.getElementById('deptFilterScroll');
+    const summaryEl = document.getElementById('rankSummaryCard');
+    if (!listEl || !chipsEl || !summaryEl) return;
+
+    chipsEl.innerHTML = ['all', ...DEPARTMENTS].map(d => {
+        const label = d === 'all' ? 'ทั้งหมด' : d;
+        const isActive = rankFilter === d;
+        return `<button class="dept-chip ${isActive ? 'active' : ''}" onclick="setRankFilter('${d}', event)">${label}</button>`;
+    }).join('');
+
+    const pool = rankFilter === 'all' ? users : users.filter(u => u.department === rankFilter);
+    const ranked = [...pool].sort((a, b) => {
+        const sa = (points[a.id] || { current: 100 }).current;
+        const sb = (points[b.id] || { current: 100 }).current;
+        if (sb !== sa) return sb - sa;
+        // คะแนนเท่ากัน → คนที่ออนไลน์วันนี้มากกว่าอยู่สูงกว่า
+        const ob = getOnlineToday(b.id), oa = getOnlineToday(a.id);
+        if (ob !== oa) return ob - oa;
+        return getDisplayNameFor(a).localeCompare(getDisplayNameFor(b));
+    });
+
+    if (rankFilter !== 'all' && ranked.length > 0) {
+        const top = ranked[0];
+        const bottom = ranked[ranked.length - 1];
+        const topScore = (points[top.id] || { current: 100 }).current;
+        const bottomScore = (points[bottom.id] || { current: 100 }).current;
+        summaryEl.classList.remove('hidden');
+        summaryEl.innerHTML = `
+            <div class="card-title"><svg class="icon icon-inline"><use href="#icon-ranking"/></svg>สรุป${rankFilter}</div>
+            <div class="rank-summary-grid">
+                <div class="rank-summary-item top">
+                    <div class="rank-summary-label">สูงสุดในฝ่าย</div>
+                    <div class="rank-summary-name">${top.full_name}</div>
+                    <div class="rank-summary-score">${topScore}</div>
+                </div>
+                ${ranked.length > 1 ? `
+                <div class="rank-summary-item bottom">
+                    <div class="rank-summary-label">ต่ำสุดในฝ่าย</div>
+                    <div class="rank-summary-name">${bottom.full_name}</div>
+                    <div class="rank-summary-score">${bottomScore}</div>
+                </div>` : ''}
+            </div>
+        `;
+    } else {
+        summaryEl.classList.add('hidden');
+        summaryEl.innerHTML = '';
+    }
+
+    if (ranked.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px;">ไม่มีสมาชิกในฝ่ายนี้</div>';
+        return;
+    }
+
+    listEl.innerHTML = ranked.map((u, idx) => {
+        const rank = idx + 1;
+        const score = (points[u.id] || { current: 100 }).current;
+        const isMe = currentUser && u.id === currentUser.id;
+        const displayName = getDisplayNameFor(u);
+        const medalClass = rank === 1 ? 'rank-gold' : rank === 2 ? 'rank-silver' : rank === 3 ? 'rank-bronze' : '';
+        const rankMarker = rank === 1
+            ? '<svg class="icon rank-icon"><use href="#icon-crown"/></svg>'
+            : (rank === 2 || rank === 3)
+                ? '<svg class="icon rank-icon"><use href="#icon-medal"/></svg>'
+                : rank;
+        return `
+        <div class="rank-row ${medalClass} ${isMe ? 'rank-row-me' : ''}">
+            <div class="rank-number">${rankMarker}</div>
+            <div class="avatar ${getRoleClass(u.role)}" style="width:36px;height:36px;font-size:13px;flex-shrink:0;">${getInitials(u.full_name)}</div>
+            <div class="rank-info">
+                <div class="rank-name">${displayName}${isMe ? ' <span class="rank-you-tag">คุณ</span>' : ''}</div>
+                <div class="rank-dept">${u.department}${currentUser.role === 'admin' ? ` · <span class="online-time">ออนไลน์วันนี้ ${formatOnline(getOnlineToday(u.id))}</span>` : ''}</div>
+            </div>
+            <div class="rank-score">${score}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderMembers() {
+    const canManageMembers = currentUser.role === 'admin';
+    const addBtnWrap = document.getElementById('addMemberBtnWrap');
+    if (addBtnWrap) addBtnWrap.classList.toggle('hidden', !canManageMembers);
+
+    const search = document.getElementById('memberSearch').value.toLowerCase();
+    const filtered = users.filter(u =>
+        u.full_name.toLowerCase().includes(search) ||
+        getDisplayNameFor(u).toLowerCase().includes(search) ||
+        u.class.toLowerCase().includes(search) ||
+        u.department.toLowerCase().includes(search)
+    );
+    const list = document.getElementById('membersList');
+    if (filtered.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;">ไม่พบสมาชิก</div>';
+        return;
+    }
+    list.innerHTML = filtered.map(u => {
+        const p = points[u.id] || { current: 100 };
+        const displayName = getDisplayNameFor(u);
+        const deptControl = canManageMembers
+            ? `<select class="member-dept-select" onchange="changeMemberDepartment('${u.id}', this.value)">${DEPARTMENTS.map(d => `<option value="${d}" ${d === u.department ? 'selected' : ''}>${d}</option>`).join('')}</select>`
+            : `<span>${u.department}</span>`;
+        const kickBtn = canManageMembers
+            ? `<button class="member-kick-btn" onclick="removeMember('${u.id}')" title="เตะออก"><svg class="icon icon-inline-sm" style="margin:0;"><use href="#icon-x"/></svg></button>`
+            : '';
+        return `
+        <div class="member-row">
+            <div class="avatar ${getRoleClass(u.role)}" style="width:38px;height:38px;font-size:14px;flex-shrink:0;">${getInitials(u.full_name)}</div>
+            <div class="member-info">
+                <div class="member-name">${displayName} ${u.role==='head'?'<span class="badge badge-purple" style="font-size:9px;">หน.ฝ่าย</span>':u.role==='admin'?'<span class="badge badge-orange" style="font-size:9px;">แอดมิน</span>':'<span class="badge badge-blue" style="font-size:9px;">สมาชิก</span>'}</div>
+                <div class="member-detail">${u.class} | ${deptControl} | ${currentUser.role === 'admin' ? `<span class="online-time">ออนไลน์วันนี้ ${formatOnline(getOnlineToday(u.id))}</span>` : (u.id === currentUser.id ? '<span class="online-dot"></span> ออนไลน์' : '')}</div>
+            </div>
+            <div class="member-score">${p.current}</div>
+            ${kickBtn}
+        </div>`;
+    }).join('');
+}
+
+function renderProfile() {
+    const profile = getProfile();
+    const profAvatarEl = document.getElementById('profileAvatar');
+    if (profAvatarEl) {
+        renderAvatarInto(profAvatarEl, profile.avatar, getInitials(currentUser.full_name), getRoleClass(currentUser.role));
+        profAvatarEl.classList.add('profile-avatar');
+    }
+    document.getElementById('profileName').textContent = profile.displayName || currentUser.full_name;
+    const roleLabel = currentUser.role === 'head' ? 'หัวหน้าฝ่าย' : currentUser.role === 'admin' ? 'แอดมิน' : 'สมาชิก อบน.';
+    document.getElementById('profileRole').textContent = `${roleLabel} · ${currentUser.department} · ${currentUser.class}`;
+    const bioEl = document.getElementById('profileBio');
+    if (bioEl) {
+        if (profile.bio) { bioEl.textContent = profile.bio; bioEl.classList.remove('hidden'); }
+        else { bioEl.textContent = ''; bioEl.classList.add('hidden'); }
+    }
+    const p = points[currentUser.id] || { current: 100, total_earned: 0, total_deducted: 0 };
+    document.getElementById('profileScore').textContent = p.current;
+    document.getElementById('profileEarned').textContent = p.total_earned;
+    document.getElementById('profileDeducted').textContent = p.total_deducted;
+
+    // Point history
+    const myHistory = pointHistory.filter(h => h.user_id === currentUser.id).slice(-10).reverse();
+    const histDiv = document.getElementById('pointHistory');
+    if (myHistory.length === 0) {
+        histDiv.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;">ไม่มีประวัติ</div>';
+    } else {
+        histDiv.innerHTML = myHistory.map(h => `
+            <div style="display:flex;justify-content:space-between;padding:8px;background:var(--bg-alt);border-radius:6px;margin-bottom:6px;">
+                <div>
+                    <div style="font-size:12px;">${h.reason}</div>
+                    <div style="font-size:10px;color:var(--muted);">${new Date(h.timestamp).toLocaleString('th-TH')}</div>
+                </div>
+                <div style="font-weight:700;color:${h.type==='earn'?'var(--success)':'var(--danger)'};">${h.type==='earn'?'+':'-'}${h.amount}</div>
+            </div>
+        `).join('');
+    }
+
+    renderPointControls();
+}
+
+// ==================== POINT PERMISSIONS ====================
+// ฝ่ายบริหาร (+ แอดมิน): หัก/เพิ่มคะแนนได้ทุกคน และเป็นผู้พิจารณาคำร้อง
+// หัวหน้าฝ่าย: หักคะแนนได้เฉพาะลูกทีมในฝ่ายตัวเอง
+// คนอื่น/ฝ่ายอื่น: ยื่นคำร้องให้ฝ่ายบริหารพิจารณา (ชื่อผู้ยื่นเห็นเฉพาะแอดมิน)
+const EXEC_DEPT = 'ฝ่ายบริหาร';
+function isExec(u) { return !!u && (u.role === 'admin' || u.department === EXEC_DEPT); }
+function isDeptHead(u) { return !!u && u.role === 'head' && !isExec(u); }
+function pointTargetsFor(u) {
+    if (isExec(u)) return users.filter(x => x.id !== u.id);
+    if (isDeptHead(u)) return users.filter(x => x.id !== u.id && x.department === u.department);
+    return [];
+}
+function userOptions(list, selected) {
+    return list.map(x => `<option value="${x.id}" ${x.id === selected ? 'selected' : ''}>${getDisplayNameFor(x)} (${x.department})</option>`).join('');
+}
+
+function renderPointControls() {
+    const panel = document.getElementById('adminPanel');
+    const exec = isExec(currentUser), head = isDeptHead(currentUser);
+    panel.classList.toggle('hidden', !(exec || head));
+    if (exec || head) {
+        const sel = document.getElementById('adminTargetUser');
+        const keep = sel.value;
+        sel.innerHTML = userOptions(pointTargetsFor(currentUser), keep);
+        const typeSel = document.getElementById('adminPointType');
+        Array.from(typeSel.options).forEach(o => { o.hidden = o.disabled = (head && o.value === 'earn'); });
+        if (head) typeSel.value = 'deduct';
+        document.getElementById('adminPanelTitle').textContent = exec ? 'หัก/เพิ่ม คะแนน (ฝ่ายบริหาร)' : 'หักคะแนนลูกทีม (หัวหน้าฝ่าย)';
+        document.getElementById('adminPanelHint').textContent = exec
+            ? 'ฝ่ายบริหารเพิ่มและหักคะแนนได้ทุกคน'
+            : `หัวหน้าฝ่ายหักได้เฉพาะสมาชิกใน${currentUser.department} ถ้าจะเพิ่มคะแนนหรือหักคนฝ่ายอื่น ให้ยื่น "คำร้อง" ด้านล่าง`;
+    }
+    // ยื่นคำร้อง: ทุกคนที่ไม่ใช่ฝ่ายบริหาร
+    document.getElementById('requestSubmitCard').classList.toggle('hidden', exec);
+    if (!exec) {
+        const rs = document.getElementById('reqTarget');
+        rs.innerHTML = userOptions(users.filter(x => x.id !== currentUser.id), rs.value);
+    }
+    renderRequestInbox();
+}
+
+function renderRequestInbox() {
+    const box = document.getElementById('requestInbox');
+    box.classList.toggle('hidden', !isExec(currentUser));
+    if (!isExec(currentUser)) return;
+    const pending = pointRequests.filter(r => r.status === 'pending');
+    const done = pointRequests.filter(r => r.status !== 'pending').slice(-5).reverse();
+    document.getElementById('requestBadge').textContent = pending.length ? pending.length + ' รอตัดสิน' : '';
+    const nameOf = id => { const u = users.find(x => x.id === id); return u ? getDisplayNameFor(u) : 'ไม่ทราบ'; };
+    const row = (r, actions) => `
+        <div style="padding:10px;background:var(--bg-alt);border-radius:10px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                <div style="font-weight:600;font-size:13px;">${nameOf(r.target_id)}</div>
+                <div style="font-family:var(--font-mono);font-weight:700;color:${r.type === 'earn' ? 'var(--teal)' : 'var(--brick)'};">${r.type === 'earn' ? '+' : '-'}${r.amount}</div>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">${r.reason}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px;">${currentUser.role === 'admin' ? 'ผู้ยื่น: ' + (r.sender_id ? nameOf(r.sender_id) : 'ไม่ทราบ') + (r.sender_id && users.find(u => u.id === r.sender_id) ? ' (' + users.find(u => u.id === r.sender_id).department + ')' : '') : 'ผู้ยื่น: ไม่แสดงชื่อ'} · ${new Date(r.created_at).toLocaleString('th-TH')}</div>
+            ${actions}
+        </div>`;
+    document.getElementById('requestInboxList').innerHTML =
+        (pending.length ? pending.map(r => row(r, `<div class="event-actions">
+            <button class="btn-mini" style="color:var(--teal);border-color:rgba(59,130,246,.4);" onclick="decideRequest('${r.id}', true)">อนุมัติ</button>
+            <button class="btn-mini danger" onclick="decideRequest('${r.id}', false)">ปฏิเสธ</button></div>`)).join('')
+            : '<div style="text-align:center;color:var(--muted);padding:14px;font-size:13px;">ไม่มีคำร้องที่รอพิจารณา</div>') +
+        (done.length ? `<div style="font-size:11px;color:var(--muted);margin:12px 0 6px;">ตัดสินล่าสุด</div>` +
+            done.map(r => row(r, `<div style="font-size:11px;margin-top:4px;font-weight:600;color:${r.status === 'approved' ? 'var(--teal)' : 'var(--brick)'};">${r.status === 'approved' ? 'อนุมัติแล้ว' : 'ปฏิเสธแล้ว'}</div>`)).join('') : '');
+}
+
+function submitPointRequest() {
+    const target = document.getElementById('reqTarget').value;
+    const type = document.getElementById('reqType').value;
+    const amount = parseInt(document.getElementById('reqAmount').value) || 0;
+    const reason = document.getElementById('reqReason').value.trim();
+    if (!target || !amount || amount < 1 || !reason) { alert('กรุณากรอกข้อมูลให้ครบ'); return; }
+    if (target === currentUser.id) { alert('ยื่นคำร้องเกี่ยวกับตัวเองไม่ได้'); return; }
+    // กันสแปมโดยไม่ผูกกับตัวตน: จำกัดต่อเครื่องต่อวัน
+    const ck = 'misstd_reqcount_' + todayKey();
+    const cnt = parseInt(storage.getItem(ck)) || 0;
+    if (cnt >= 10) { alert('วันนี้ยื่นคำร้องครบ 10 ครั้งแล้ว'); return; }
+    storage.setItem(ck, String(cnt + 1));
+    // เก็บ sender_id ไว้ให้แอดมินดูเท่านั้น — UI ฝ่ายบริหารคนอื่นไม่แสดง
+    pointRequests.push({ id: 'rq' + Date.now() + Math.floor(Math.random() * 1000), target_id: target, type, amount: Math.min(amount, MAX_SCORE), reason, status: 'pending', created_at: Date.now(), sender_id: currentUser.id });
+    saveToLocal();
+    document.getElementById('reqAmount').value = '';
+    document.getElementById('reqReason').value = '';
+    showToast('ยื่นคำร้องแล้ว');
+}
+
+function decideRequest(id, approve) {
+    if (!isExec(currentUser)) return;
+    const r = pointRequests.find(x => x.id === id);
+    if (!r || r.status !== 'pending') return;
+    if (approve) {
+        if (!users.find(u => u.id === r.target_id)) { alert('ไม่พบสมาชิกคนนี้แล้ว'); return; }
+        applyPointChange(r.target_id, r.type, r.amount, 'ตามคำร้อง: ' + r.reason, currentUser.id);
+    }
+    r.status = approve ? 'approved' : 'rejected';
+    r.decided_at = Date.now();
+    saveToLocal();
+    renderRequestInbox(); renderProfile(); renderMembers(); renderRanking();
+    showToast(approve ? 'อนุมัติคำร้องแล้ว' : 'ปฏิเสธคำร้องแล้ว');
+}
+
+// ==================== ACTIONS ====================
+function showCreateEvent() {
+    if (currentUser.role !== 'admin' && currentUser.role !== 'head') {
+        alert('เฉพาะหัวหน้าฝ่ายหรือแอดมินเท่านั้น'); return;
+    }
+    document.getElementById('modalCreateEvent').classList.add('active');
+}
+
+// ==================== MEMBER MANAGEMENT (admin only) ====================
+function showAddMember() {
+    if (currentUser.role !== 'admin') {
+        alert('เฉพาะแอดมินเท่านั้น'); return;
+    }
+    document.getElementById('newMemberName').value = '';
+    document.getElementById('newMemberUsername').value = '';
+    document.getElementById('newMemberPassword').value = '';
+    document.getElementById('newMemberClass').value = '';
+    document.getElementById('newMemberRole').value = 'member';
+    const deptSel = document.getElementById('newMemberDept');
+    deptSel.innerHTML = DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('');
+    document.getElementById('modalAddMember').classList.add('active');
+}
+
+function doAddMember() {
+    if (currentUser.role !== 'admin') { alert('เฉพาะแอดมินเท่านั้น'); return; }
+    const name = document.getElementById('newMemberName').value.trim();
+    const username = document.getElementById('newMemberUsername').value.trim();
+    const password = document.getElementById('newMemberPassword').value.trim();
+    const department = document.getElementById('newMemberDept').value;
+    const cls = document.getElementById('newMemberClass').value.trim() || '-';
+    const role = document.getElementById('newMemberRole').value;
+
+    if (!name || !username || !password) {
+        alert('กรุณากรอกชื่อ ชื่อผู้ใช้ และรหัสผ่านให้ครบ');
+        return;
+    }
+    if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert('ชื่อผู้ใช้นี้มีอยู่แล้ว กรุณาใช้ชื่ออื่น');
+        return;
+    }
+
+    const newId = 'u' + Date.now();
+    users.push({
+        id: newId, username, password, full_name: name,
+        role, department, class: cls, avatar: 'user', online: false
+    });
+    points[newId] = { current: 100, total_earned: 0, total_deducted: 0 };
+    saveToLocal();
+    closeModal('modalAddMember');
+    renderMembers();
+    renderRanking();
+    showToast(`เพิ่ม ${name} เข้าสู่ระบบแล้ว`);
+}
+
+function changeMemberDepartment(userId, newDept) {
+    if (currentUser.role !== 'admin') { alert('เฉพาะแอดมินเท่านั้น'); renderMembers(); return; }
+    const u = users.find(x => x.id === userId);
+    if (!u) return;
+    u.department = newDept;
+    saveToLocal();
+    renderMembers();
+    renderRanking();
+    showToast(`ย้าย ${getDisplayNameFor(u)} ไป${newDept}แล้ว`);
+}
+
+function removeMember(userId) {
+    if (currentUser.role !== 'admin') { alert('เฉพาะแอดมินเท่านั้น'); return; }
+    if (userId === currentUser.id) {
+        alert('ไม่สามารถเตะตัวเองออกจากระบบได้');
+        return;
+    }
+    const u = users.find(x => x.id === userId);
+    if (!u) return;
+    const name = getDisplayNameFor(u);
+    if (!confirm(`ต้องการเตะ "${name}" ออกจากระบบใช่หรือไม่?`)) return;
+    users = users.filter(x => x.id !== userId);
+    delete points[userId];
+    pointHistory = pointHistory.filter(h => h.user_id !== userId);
+    saveToLocal();
+    renderMembers();
+    renderRanking();
+    showToast(`เตะ ${name} ออกจากระบบแล้ว`);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// ==================== EVENT DATE HELPERS ====================
+function isEventExpired(e) {
+    if (!e.end_date) return false;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return today > new Date(e.end_date);
+}
+
+function formatDateThai(d) {
+    const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    const dt = new Date(d);
+    return `${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear() + 543}`;
+}
+
+function formatEventDateRange(e) {
+    if (!e.start_date && !e.end_date) return null;
+    if (e.start_date && e.end_date) return `${formatDateThai(e.start_date)} – ${formatDateThai(e.end_date)}`;
+    if (e.start_date) return `เปิดจาก ${formatDateThai(e.start_date)}`;
+    return `ถึง ${formatDateThai(e.end_date)}`;
+}
+
+function copyEventInfo(eventId) {
+    const e = events.find(x => x.id === eventId);
+    if (!e) return;
+    const dateRange = formatEventDateRange(e);
+    const creator = users.find(u => u.id === e.created_by);
+    const participantList = e.participants.map(pid => {
+        const u = users.find(x => x.id === pid);
+        return u ? '  • ' + getDisplayNameFor(u) : null;
+    }).filter(Boolean).join('\n') || '  ยังไม่มีผู้รับผิดชอบ';
+    const text = [
+        '📌 ' + e.title,
+        e.description ? '📝 ' + e.description : null,
+        dateRange ? '📅 ระยะเวลา: ' + dateRange : null,
+        '🏆 +' + e.reward_points + ' คะแนน',
+        '👥 ผู้รับผิดชอบ (' + e.participants.length + '/' + e.max_participants + ' คน)',
+        participantList,
+        '',
+        '— MISSTD อบน. โรงเรียนอุดมศาสน์วิทยา —',
+    ].filter(x => x !== null).join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('คัดลอกข้อมูลแล้ว'));
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try { document.execCommand('copy'); showToast('คัดลอกข้อมูลแล้ว'); } catch(e) {}
+        document.body.removeChild(ta);
+    }
+}
+
+function doCreateEvent() {
+    const title = document.getElementById('evtTitle').value.trim();
+    const desc = document.getElementById('evtDesc').value.trim();
+    const max = parseInt(document.getElementById('evtMax').value) || 1;
+    const reward = parseInt(document.getElementById('evtReward').value) || 0;
+    if (!title) { alert('กรุณาใส่ชื่อกิจกรรม'); return; }
+
+    const startDate = document.getElementById('evtStartDate').value || null;
+    const endDate = document.getElementById('evtEndDate').value || null;
+    const evt = {
+        id: 'e' + Date.now(),
+        title, description: desc, reward_points: reward,
+        max_participants: max, status: 'open',
+        created_by: currentUser.id, created_at: Date.now(),
+        participants: [], start_date: startDate, end_date: endDate
+    };
+    events.push(evt);
+    saveToLocal();
+    document.getElementById('evtStartDate').value = '';
+    document.getElementById('evtEndDate').value = '';
+    closeModal('modalCreateEvent');
+    renderEvents();
+    addNotification('event', `กิจกรรมใหม่: "${title}" เปิดรับสมัครแล้ว`);
+    showToast('สร้างกิจกรรมสำเร็จ');
+}
+
+function openEventDetail(id) {
+    selectedEventId = id;
+    const e = events.find(x => x.id === id);
+    if (!e) return;
+    document.getElementById('detailTitle').textContent = e.title;
+    const creator = users.find(u => u.id === e.created_by);
+    const participantNames = e.participants.map(pid => {
+        const u = users.find(x => x.id === pid);
+        return u ? u.full_name : 'ไม่ระบุ';
+    }).join(', ') || 'ยังไม่มี';
+
+    const expired = isEventExpired(e);
+    const dateRange = formatEventDateRange(e);
+    document.getElementById('detailContent').innerHTML = `
+        <div style="color:var(--muted);margin-bottom:12px;">${e.description}</div>
+        ${dateRange ? `<div style="background:var(--bg-alt);padding:12px;border-radius:8px;margin-bottom:10px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">📅 ระยะเวลา</div>
+            <div style="font-weight:600;font-size:13.5px;">${dateRange}${expired ? ' <span style="color:var(--brick);font-size:11px;margin-left:6px;">หมดเขตแล้ว</span>' : ''}</div>
+        </div>` : ''}
+        <div style="background:var(--bg-alt);padding:12px;border-radius:8px;margin-bottom:10px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">สร้างโดย</div>
+            <div style="font-weight:600;">${creator ? creator.full_name : 'ไม่ระบุ'}</div>
+        </div>
+        <div style="background:var(--bg-alt);padding:12px;border-radius:8px;margin-bottom:10px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">คะแนนที่ได้รับ</div>
+            <div style="font-weight:700;color:var(--warning);">+${e.reward_points} คะแนน</div>
+        </div>
+        <div style="background:var(--bg-alt);padding:12px;border-radius:8px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">ผู้รับผิดชอบ (${e.participants.length}/${e.max_participants})</div>
+            <div style="font-weight:600;">${participantNames}</div>
+        </div>
+    `;
+
+    const isJoined = e.participants.includes(currentUser.id);
+    const isFull = e.participants.length >= e.max_participants;
+    const btn = document.getElementById('detailJoinBtn');
+    if (expired) { btn.textContent = 'หมดเขตแล้ว'; btn.disabled = true; btn.className = 'btn'; btn.style.background = 'var(--border)'; }
+    else if (isJoined) { btn.textContent = 'ลงชื่อแล้ว'; btn.disabled = true; btn.className = 'btn'; btn.style.background = 'var(--border)'; }
+    else if (isFull) { btn.textContent = 'เต็มแล้ว'; btn.disabled = true; btn.className = 'btn'; btn.style.background = 'var(--border)'; }
+    else if (e.status !== 'open') { btn.textContent = 'ปิดรับแล้ว'; btn.disabled = true; btn.className = 'btn'; btn.style.background = 'var(--border)'; }
+    else { btn.textContent = 'ลงชื่อรับผิดชอบ'; btn.disabled = false; btn.className = 'btn btn-success'; btn.style.background = ''; }
+
+    document.getElementById('modalEventDetail').classList.add('active');
+}
+
+function joinEvent() { joinEventById(selectedEventId); closeModal('modalEventDetail'); }
+
+function joinEventById(id) {
+    const e = events.find(x => x.id === id);
+    if (!e || e.participants.includes(currentUser.id) || e.participants.length >= e.max_participants || e.status !== 'open' || isEventExpired(e) || isEventDeleted(e)) return;
+    e.participants.push(currentUser.id);
+    if (e.participants.length >= e.max_participants) e.status = 'ongoing';
+    saveToLocal();
+    renderEvents();
+    renderDashboard();
+    addNotification('event', `${currentUser.full_name} ลงชื่อรับผิดชอบ "${e.title}"`);
+    showToast(`ลงชื่อรับผิดชอบ "${e.title}" สำเร็จ`);
+}
+
+const MAX_SCORE = 10000;
+function clampScore(n) { return Math.min(MAX_SCORE, Math.max(0, n)); }
+
+function applyPointChange(targetId, type, amount, reason, byId) {
+    const p = points[targetId] || { current: 100, total_earned: 0, total_deducted: 0 };
+    if (type === 'deduct') {
+        p.current = Math.max(0, p.current - amount);
+        p.total_deducted += amount;
+    } else {
+        const before = p.current;
+        p.current = clampScore(p.current + amount);
+        p.total_earned += (p.current - before);
+        if (before + amount > MAX_SCORE) showToast('คะแนนสูงสุดคือ 10,000');
+    }
+    points[targetId] = p;
+    pointHistory.push({
+        id: 'ph' + Date.now() + Math.floor(Math.random() * 1000), user_id: targetId, type, amount, reason,
+        by_user_id: byId, timestamp: Date.now()
+    });
+    saveToLocal();
+    const targetUser = users.find(u => u.id === targetId);
+    if (targetUser) addNotification(type === 'deduct' ? 'deduct' : 'earn',
+        `${targetUser.full_name} ${type==='deduct'?'ถูกหัก':'ได้รับ'} ${amount} คะแนน — ${reason}`);
+}
+
+function doAdminPoint() {
+    const targetId = document.getElementById('adminTargetUser').value;
+    const type = document.getElementById('adminPointType').value;
+    const amount = parseInt(document.getElementById('adminPointAmount').value) || 0;
+    const reason = document.getElementById('adminPointReason').value.trim();
+    if (!amount || amount < 1 || !reason) { alert('กรุณากรอกข้อมูลให้ครบ'); return; }
+
+    // ตรวจสิทธิ์
+    const allowed = pointTargetsFor(currentUser).some(u => u.id === targetId);
+    if (!allowed) { alert('คุณไม่มีสิทธิ์ปรับคะแนนคนนี้ — ใช้ "ยื่นคำร้อง" แทน'); return; }
+    if (type === 'earn' && !isExec(currentUser)) { alert('เฉพาะฝ่ายบริหารที่เพิ่มคะแนนได้'); return; }
+
+    applyPointChange(targetId, type, amount, reason, currentUser.id);
+    renderProfile();
+    renderMembers();
+    renderRanking();
+    showToast(`${type==='deduct'?'หัก':'เพิ่ม'}คะแนนสำเร็จ`);
+    document.getElementById('adminPointAmount').value = '';
+    document.getElementById('adminPointReason').value = '';
+}
+
+function addNotification(type, text) {
+    const list = document.getElementById('notifList');
+    const div = document.createElement('div');
+    div.className = `notif-item ${type}`;
+    div.innerHTML = `
+        <div class="notif-content">
+            <div class="notif-text">${text}</div>
+            <div class="notif-time">เมื่อสักครู่</div>
+        </div>
+    `;
+    list.insertBefore(div, list.firstChild);
+}
+
+// ==================== ONLINE / OFFLINE ====================
+function setupOnlineListener() {
+    const status = document.getElementById('syncStatus');
+    function update() {
+        if (!status) return;
+        if (navigator.onLine) {
+            status.className = 'sync-status online';
+            status.innerHTML = '<span class="sync-dot"></span>ออนไลน์ · บันทึกในเครื่อง';
+        } else {
+            status.className = 'sync-status offline';
+            status.innerHTML = '<span class="sync-dot"></span>ออฟไลน์ · ใช้งานได้ตามปกติ';
+        }
+    }
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
+}
+
+// ==================== START ====================
+init();
+
+
+</script>
+</body>
+</html>
